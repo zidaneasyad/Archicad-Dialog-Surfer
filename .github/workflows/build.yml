@@ -62,7 +62,17 @@ jobs:
         run: |
           curl -sSL -o devkit.zip "https://github.com/GRAPHISOFT/archicad-api-devkit/releases/download/$DEVKIT_VERSION/API.Development.Kit.MAC.$DEVKIT_VERSION.zip"
           mkdir devkit && ditto -x -k devkit.zip devkit
-          inc=$(find devkit -path '*Support/Inc/ACAPinc.h' | head -1)
+          find devkit -maxdepth 3 | head -20 | while IFS= read -r l; do echo "::notice::zip: $l"; done
+          search=devkit
+          dmg=$(find devkit -name '*.dmg' | head -1)
+          if [ -n "$dmg" ]; then
+            hdiutil attach -nobrowse -readonly -mountpoint /tmp/devkitdmg "$dmg"
+            mkdir devkit-copy && cp -R /tmp/devkitdmg/. devkit-copy/
+            search=devkit-copy
+          fi
+          inc=$(find "$search" -path '*Support/Inc/ACAPinc.h' | head -1)
+          echo "::notice::ACAPinc.h at: $inc"
+          if [ -z "$inc" ]; then find "$search" -maxdepth 4 | head -40 | while IFS= read -r l; do echo "::error::not found; contents: $l"; done; exit 1; fi
           root=$(dirname "$(dirname "$(dirname "$inc")")")
           echo "AC_DEVKIT=$root" >> "$GITHUB_ENV"
           cp -R "$root/Examples/AddOnCommandTest/Tools" addon/Tools
