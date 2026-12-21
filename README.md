@@ -2,6 +2,11 @@
 
 **An Archicad add-on that lets automation get through Archicad's own dialogs.**
 
+Have you ever started an automated task in Archicad, only to find later that it had quietly paused or stopped because
+a dialog window was open? Or found that the tool you needed can't be reached through the API at all, only through a
+dialog? Do you want Tapir, or your AI agent, to be able to work a dialog window?
+**Dialog Surfer is the answer.**
+
 > **Dialog Surfer MUST be installed in Archicad to fully automate Archicad from inside.** Without it, any command
 > whose only route is a dialog (New 3D Document, settings that only a dialog exposes, nested "New..." prompts) stops
 > an AI agent, a Tapir script or an MCP server: while a modal dialog is open, Archicad answers every JSON API call with
@@ -54,6 +59,8 @@ The arm file `%TEMP%\DialogSurfer.arm` is a second, file-based way to arm it (se
 [addon/Src/DialogSurfer.cpp](addon/Src/DialogSurfer.cpp)).
 
 ## Status
+Milestones and plan: [ROADMAP.md](ROADMAP.md).
+
 | | |
 |---|---|
 | Read any Archicad dialog, including fields inside tab pages | **Proven** (Archicad 30 INT) |
@@ -104,3 +111,6 @@ To build under your own name, put your own developer ID and local ID in `addon/R
 - `RunDialogCommand` refuses to run when a dialog is already open, when the command does not exist, or when it is not
   enabled now.
 - Unarmed it never sets an item or closes a dialog.
+
+## Licence
+Open source under the [MIT licence](LICENSE).
