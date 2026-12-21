@@ -62,6 +62,18 @@ class Surfer:
     def version(self) -> dict:
         return self.call("GetVersion")
 
+    def disarm(self) -> None:
+        """Drops every pending arm (replaces them with one that expires at once)."""
+        self.call("Arm", {"title": "Dialog Surfer: disarmed", "press": "none", "timeoutMs": 1})
+
+    def read_open_windows(self, title: str | None = None) -> dict:
+        """Palettes (Info Box, Navigator, ...) and modeless dialogs open now, with their items."""
+        r = self.call("ReadOpenWindows", {"title": title} if title else None)
+        for group in ("palettes", "modelessDialogs"):
+            for w in r.get(group, []):
+                w["items"] = json.loads(w.pop("itemsJson", "[]"))
+        return r
+
     def arm(self, title: str, fields: list[dict] | None = None, press: str = "accept", timeout_ms: int = 15000) -> dict:
         """Arm for a dialog that something else opens."""
         return self.call("Arm", {"title": title, "fields": fields or [], "press": press, "timeoutMs": timeout_ms})
@@ -98,6 +110,33 @@ class Surfer:
         result = self.call("GetLastResult")
         result["dialogSeen"] = seen
         return result
+
+    def answer_prompt(self, title: str, button: str, timeout_ms: int = 15000) -> dict:
+        """Arm for a prompt ("Save changes?") or a Windows dialog that something else is about to open: press `button` by its text."""
+        return self.arm(title, press=button, timeout_ms=timeout_ms)
+
+    # --- by label, from a census catalogue ---------------------------------------------------------------------------
+    @staticmethod
+    def find_field(catalogue: dict, dialog_title: str, label: str) -> dict:
+        """{"panel", "item"} of the field with this label in a dialog of the census catalogue (case-insensitive)."""
+        want = label.strip().rstrip(":").lower()
+        for cmd in catalogue["commands"]:
+            for d in cmd.get("dialogs", []):
+                if d.get("title") != dialog_title:
+                    continue
+                for it in d.get("items", []):
+                    if it.get("label", "").strip().rstrip(":").lower() == want:
+                        return {"panel": it["panel"] if it.get("depth") else 0, "item": it["item"]}
+        raise SurferError(f"no field labelled {label!r} in {dialog_title!r} in the catalogue")
+
+    def run_by_label(self, catalogue: dict, command_id: int, title: str, values: dict, press: str = "accept") -> dict:
+        """run_dialog_command with fields given by label: {"Junction Order": 8, "Name:": "X"} (int -> long, float -> real, str -> text)."""
+        fields = []
+        for label, v in values.items():
+            f = self.find_field(catalogue, title, label)
+            f["long" if isinstance(v, bool) or isinstance(v, int) else "real" if isinstance(v, float) else "text"] = int(v) if isinstance(v, bool) else v
+            fields.append(f)
+        return self.run_dialog_command(command_id, title, fields, press)
 
     # --- recipes: the result, not the dialog ------------------------------------------------------------------------
     def new_3d_document(self, ref_id: str, name: str) -> dict:

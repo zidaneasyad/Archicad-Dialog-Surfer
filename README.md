@@ -34,12 +34,20 @@ Archicad MCP server, your own MCP server. An agent never has to "use Dialog Surf
 |---|---|
 | `RunDialogCommand` | Arms, then posts a menu command (`commandId`, e.g. 19461 New 3D Document). Returns at once; the dialog is filled and closed about 0.4 s after it opens |
 | `Arm` | Arms for a dialog that something else opens |
+| `ReadOpenWindows` | Reads the palettes (Info Box, Navigator…) and modeless dialogs open now, with their items |
 | `GetLastResult` | `idle` / `armed` / `applied` / `expired` / `refused`, plus the read-back of every field it set |
 | `GetVersion` | Version, and whether the observer is attached |
 
 A step is `{"title": "...", "fields": [...], "press": "accept|cancel|none"}`. A field is
 `{"panel": <tab page id, 0 = the dialog>, "item": <id>, "text" | "long" | "real": <value>}`: item and panel IDs are
-the ones the log shows. `steps: [...]` arms several dialogs in the order they open (a dialog opened from a dialog).
+the ones the log shows. `steps: [...]` arms several dialogs in the order they open (a dialog opened from a dialog). Prompts ("Save changes?")
+and Windows file dialogs are handled too: their fields are addressed by control id, and `press` may be a button's text.
+`title: "*"` matches any dialog, but only to Cancel it (used by the census).
+
+Every dialog seen is also written as one JSON line to `%TEMP%\DialogSurfer.dialogs.jsonl`, with each field's label,
+value, picker type (pen, fill, surface…), folded state and list/tree rows.
+[python/census.py](python/census.py) opens and cancels every dialog command in a test project and writes a catalogue,
+so recipes can name fields by label: `run_by_label(catalogue, cmd, "Wall Selection Settings", {"Junction Order": 9})`.
 
 Python (standard library only, [python/dialog_surfer.py](python/dialog_surfer.py)):
 ```python
@@ -65,7 +73,7 @@ Milestones and plan: [ROADMAP.md](ROADMAP.md).
 |---|---|
 | Read any Archicad dialog, including fields inside tab pages | **Proven** (Archicad 30 INT) |
 | Fill text fields and press OK from inside (arm file) | **Proven**: New 3D Document made with no click |
-| JSON commands (`RunDialogCommand`, `Arm`, `GetLastResult`, `GetVersion`) | v0.2.0: compiles; **not yet tested live** |
+| JSON commands, deeper reading, census, prompts and file dialogs, labels | v0.3.0: compiles; **not yet tested live** ([TESTING.md](TESTING.md)) |
 | Check box, pop-up and number values (`long`, `real`) | Not yet tested: some dialogs only update on a real click, so read the result back through the API |
 | Nested dialogs (`steps`) | Not yet tested |
 | Alerts ("Save changes?") | Seen, but they are not DG dialogs: not readable from inside |

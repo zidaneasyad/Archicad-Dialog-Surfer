@@ -2,3 +2,4 @@ build/
 *.apx
 addon/Tools/
 __pycache__/
+catalogue/

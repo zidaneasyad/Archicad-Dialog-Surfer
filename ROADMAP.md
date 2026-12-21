@@ -10,13 +10,15 @@ Status key: ✅ done · 🟡 built, not yet tested live · ⬜ planned · 🔴 o
 | M0 | See every dialog | 0.1 | ✅ | — |
 | M1 | First write from inside | 0.1 | ✅ | — |
 | M2 | Callable like any Archicad command | 0.2 | 🟡 | 1 (shared with M3) |
-| M3 | Read everything a dialog shows | 0.3 | ⬜ | 1 |
-| M4 | Census: the map of every dialog | 0.4 | ⬜ | — (runs live) |
+| M3 | Read everything a dialog shows | 0.3 | 🟡 | 1 (shared with M2) |
+| M4 | Census: the map of every dialog | 0.3 | 🟡 | — (runs live) |
 | M5 | Reliable writes beyond text | 0.5 | ⬜ | 1 |
-| M6 | Prompts and file dialogs | 0.6 | ⬜ | 1 |
-| M7 | Agents use it without knowing | 0.7 | ⬜ | — |
+| M6 | Prompts and file dialogs | 0.3 | 🟡 | — (in 0.3) |
+| M7 | Agents use it without knowing | 0.3 / 0.7 | 🟡 Python part | — |
 | M8 | Install anywhere | 1.0 | ⬜ | — |
 | M9 | macOS | 1.x | ⬜ | Mac build |
+
+**Testing:** all milestones built so far are tested together in one Archicad session: [TESTING.md](TESTING.md).
 
 Order: M2 → M3 → M4 → M5, M6 → M7 → M8 → M9. M5 and M6 do not depend on each other. M4 tells M5 and M7 which
 dialogs matter, so it comes before them.
@@ -42,7 +44,11 @@ addressing by panel and item, `long` / `real` values, `steps` for nested dialogs
   4. `RunDialogCommand` is refused while a dialog is open.
 - **Left over:** each test 3D Document must be deleted by hand (no API deletes 3D Documents).
 
-## M3 · Read everything a dialog shows ⬜
+## M3 · Read everything a dialog shows 🟡
+Built in 0.3.0 (not yet tested live): visibility, folded state, labels, picker type and value, list and tree rows,
+UC popup selection, palettes and modeless dialogs (`ReadOpenWindows`), one JSON line per dialog in
+`%TEMP%\DialogSurfer.dialogs.jsonl`.
+
 What M0 found but could not read:
 | Dark spot | Plan |
 |---|---|
@@ -55,7 +61,9 @@ What M0 found but could not read:
 | Palettes (Info Box, Navigator, Organizer) | `DG::GetFirstPalette`, read on request through a JSON command |
 - **Acceptance:** the Wall Selection Settings dump shows the picker values, the tree rows, labels for every visible field, and no hidden templates; Info Box read on request.
 
-## M4 · Census: the map of every dialog ⬜
+## M4 · Census: the map of every dialog 🟡
+Built in 0.3.0 (not yet run): [python/census.py](python/census.py), with the "any dialog, Cancel only" arm (`title: "*"`).
+
 The add-on lists every menu command whose text ends in "..." (Tapir's `opensDialog` rule), opens each one in the
 test project with an arm that presses **Cancel**, and writes one catalogue:
 `catalogue/<archicad version>.json` → per command: dialog title, panels, items, labels, value types, nested dialogs.
@@ -76,13 +84,19 @@ The risk: some dialogs only take a value after a real click, so a value set by c
   2. A new Model View Options combination made through **MVO › New...**, a nested dialog (closes the "MVO cannot be created" gap if it works).
   3. Object **Override Surfaces** switched on and rendered in 3D (closes the "Object surface override" gap if it works).
 
-## M6 · Prompts and file dialogs ⬜
+## M6 · Prompts and file dialogs 🟡
+Built in 0.3.0 (not yet tested live): non-DG dialogs found as windows of Archicad's main thread, logged with their
+controls, filled by control id, pressed by OK / Cancel or by button text.
+
 Alerts ("Save changes?", delete warnings) and Windows Open/Save/Import dialogs are not DG dialogs. Dialog Surfer runs
 inside Archicad's process, so it can find them by Win32 (`EnumThreadWindows`) and press a named button or fill the file
 name. Same arm rules: exact title, one shot, expiry.
 - **Acceptance:** a "Save changes?" prompt answered with the armed button; an Import dialog filled with a path and confirmed.
 
-## M7 · Agents use it without knowing ⬜
+## M7 · Agents use it without knowing 🟡
+Python part built in 0.3.0: `find_field` / `run_by_label` (fields by label from a census catalogue), `answer_prompt`,
+`read_open_windows`, `disarm`. Still to do: tools in `archicad-architect`, the FDOC route, more recipes.
+
 - **Recipe library:** one function per result (`new_3d_document`, `set_junction_order`, `new_mvo`, ...), built from the M4 catalogue, using labels instead of item IDs, with read-back through the API.
 - **Tools:** the same recipes as tools in `archicad-architect` (and in FDOC: `new_3d_document` uses Dialog Surfer when it is loaded, otherwise the other routes).
 - **Errors an agent can act on:** "Dialog Surfer not installed", "command not enabled: needs a selection", "dialog did not match".
