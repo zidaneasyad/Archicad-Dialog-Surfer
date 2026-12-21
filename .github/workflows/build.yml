@@ -1,0 +1,85 @@
+# Builds Dialog Surfer for Archicad 30 on every push. The DevKit is downloaded from Graphisoft's own release for each
+# build (its licence does not allow keeping it in this repo). A pushed tag v* also attaches the builds to a
+# pre-release of that tag.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DEVKIT_VERSION: "30.3000"
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the Archicad API DevKit
+        shell: pwsh
+        run: |
+          $url = "https://github.com/GRAPHISOFT/archicad-api-devkit/releases/download/$env:DEVKIT_VERSION/API.Development.Kit.WIN.$env:DEVKIT_VERSION.zip"
+          Invoke-WebRequest $url -OutFile devkit.zip
+          Expand-Archive devkit.zip -DestinationPath devkit
+          $support = (Get-ChildItem devkit -Recurse -Directory -Filter Support | Where-Object { Test-Path "$($_.FullName)/Inc/ACAPinc.h" } | Select-Object -First 1).FullName
+          $root = Split-Path $support -Parent
+          "AC_DEVKIT=$root" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          Copy-Item "$root/Examples/AddOnCommandTest/Tools" addon/Tools -Recurse
+      - name: Build
+        run: |
+          cmake -S addon -B build -G "Visual Studio 17 2022" -A x64 -T v143
+          cmake --build build --config RelWithDebInfo
+      - name: Name the build
+        shell: pwsh
+        run: |
+          $v = (Get-Content addon/config.json | ConvertFrom-Json).version
+          New-Item out -ItemType Directory | Out-Null
+          Copy-Item build/RelWithDebInfo/DialogSurfer.apx "out/DialogSurfer-$v-AC30-Win.apx"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DialogSurfer-AC30-Win
+          path: out/*.apx
+      - name: Attach to the tag's pre-release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          files: out/*.apx
+
+  macos:
+    # Experimental (M9): compiles the macOS add-on bundle. Not code-signed and not yet tested in Archicad for Mac.
+    runs-on: macos-14
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the Archicad API DevKit
+        run: |
+          curl -sSL -o devkit.zip "https://github.com/GRAPHISOFT/archicad-api-devkit/releases/download/$DEVKIT_VERSION/API.Development.Kit.MAC.$DEVKIT_VERSION.zip"
+          mkdir devkit && ditto -x -k devkit.zip devkit
+          inc=$(find devkit -path '*Support/Inc/ACAPinc.h' | head -1)
+          root=$(dirname "$(dirname "$(dirname "$inc")")")
+          echo "AC_DEVKIT=$root" >> "$GITHUB_ENV"
+          cp -R "$root/Examples/AddOnCommandTest/Tools" addon/Tools
+          if [ -d "$root/Examples/AddOnCommandTest/RFIX.mac" ] && [ ! -d addon/RFIX.mac ]; then
+            mkdir addon/RFIX.mac
+            ls "$root/Examples/AddOnCommandTest/RFIX.mac"
+          fi
+      - name: Build
+        run: |
+          cmake -S addon -B build -G Xcode
+          cmake --build build --config RelWithDebInfo
+      - name: Pack the bundle
+        run: |
+          v=$(python3 -c "import json;print(json.load(open('addon/config.json'))['version'])")
+          b=$(find build -name 'DialogSurfer.bundle' -type d | head -1)
+          mkdir out && ditto -c -k --keepParent "$b" "out/DialogSurfer-$v-AC30-Mac-unsigned.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DialogSurfer-AC30-Mac-unsigned
+          path: out/*.zip

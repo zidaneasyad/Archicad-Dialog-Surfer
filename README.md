@@ -49,6 +49,9 @@ value, picker type (pen, fill, surface…), folded state and list/tree rows.
 [python/census.py](python/census.py) opens and cancels every dialog command in a test project and writes a catalogue,
 so recipes can name fields by label: `run_by_label(catalogue, cmd, "Wall Selection Settings", {"Junction Order": 9})`.
 
+For agents: the `archicad-architect` MCP server has tools on top of these (`run_archicad_dialog`, `create_3d_document`,
+`read_archicad_palette`, `answer_archicad_prompt`, `dialog_surfer_status`).
+
 Python (standard library only, [python/dialog_surfer.py](python/dialog_surfer.py)):
 ```python
 from dialog_surfer import Surfer
@@ -78,7 +81,7 @@ Milestones and plan: [ROADMAP.md](ROADMAP.md).
 | Nested dialogs (`steps`) | Not yet tested |
 | Alerts ("Save changes?") | Seen, but they are not DG dialogs: not readable from inside |
 | Archicad-drawn pickers (pen, fill, surface), layer table | Found, values not read yet |
-| macOS | Not built. The DG library is the same; the build and code signing are not done |
+| macOS | Compiles in CI (experimental, unsigned); not tested in Archicad for Mac; prompts and file dialogs Windows-only |
 
 ## Probe results (Archicad 30 INT, a test project)
 1. **The hook fires for all of Archicad's own dialogs.** The dialog can't be found at `ModalStateBegin`, but 0.4 s later
@@ -94,6 +97,10 @@ Milestones and plan: [ROADMAP.md](ROADMAP.md).
    ([probe-results/](probe-results/))
 
 ## Install (users)
+**Quickest:** quit Archicad, then run [install.ps1](install.ps1) (right-click › Run with PowerShell). It downloads the
+newest release into Archicad 30's own `Add-Ons` folder, which Archicad loads at start. `install.ps1 -Uninstall` removes it.
+
+By hand:
 1. Download the `.apx` from [Releases](https://github.com/zidaneasyad/Archicad-Dialog-Surfer/releases) (latest: [v0.2.0, pre-release, Archicad 30 Windows](https://github.com/zidaneasyad/Archicad-Dialog-Surfer/releases/tag/v0.2.0)) and put it in a folder of your choice (for example `Documents\Archicad Add-Ons`).
 2. Archicad: **Options › Add-On Manager › Edit list of available Add-Ons › Add...**, pick the file, tick it, then restart Archicad.
 3. Check: the log `%TEMP%\DialogSurfer.log` starts with `Dialog Surfer 0.2.0 loaded`.
@@ -102,6 +109,10 @@ The add-on carries its developer ID in its resources (MDID), so it loads in a fu
 It must be built for the matching Archicad version (this one: 30).
 
 ## Build (developers)
+Every push is built by GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)): Windows, plus an
+experimental macOS job. Pushing a tag `v*` attaches the builds to that tag's pre-release.
+
+Locally:
 Needs Visual Studio 2022 (v143), CMake 3.19+, and the [Archicad API DevKit 30.3000](https://github.com/GRAPHISOFT/archicad-api-devkit/releases/tag/30.3000).
 The DevKit's build scripts are under Graphisoft's licence, so they are not in this repo: copy
 `Examples/AddOnCommandTest/Tools` from your DevKit to `addon/Tools`.

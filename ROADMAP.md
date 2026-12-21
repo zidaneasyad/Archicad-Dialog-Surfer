@@ -14,9 +14,9 @@ Status key: ✅ done · 🟡 built, not yet tested live · ⬜ planned · 🔴 o
 | M4 | Census: the map of every dialog | 0.3 | 🟡 | — (runs live) |
 | M5 | Reliable writes beyond text | 0.5 | ⬜ | 1 |
 | M6 | Prompts and file dialogs | 0.3 | 🟡 | — (in 0.3) |
-| M7 | Agents use it without knowing | 0.3 / 0.7 | 🟡 Python part | — |
-| M8 | Install anywhere | 1.0 | ⬜ | — |
-| M9 | macOS | 1.x | ⬜ | Mac build |
+| M7 | Agents use it without knowing | 0.3 | 🟡 | — |
+| M8 | Install anywhere | 0.3 / 1.0 | 🟡 | — |
+| M9 | macOS | 0.3 / 1.x | 🟡 compiles in CI (experimental) | Mac to test |
 
 **Testing:** all milestones built so far are tested together in one Archicad session: [TESTING.md](TESTING.md).
 
@@ -95,19 +95,28 @@ name. Same arm rules: exact title, one shot, expiry.
 
 ## M7 · Agents use it without knowing 🟡
 Python part built in 0.3.0: `find_field` / `run_by_label` (fields by label from a census catalogue), `answer_prompt`,
-`read_open_windows`, `disarm`. Still to do: tools in `archicad-architect`, the FDOC route, more recipes.
+`read_open_windows`, `disarm`. MCP tools added to `archicad-architect` (loads, 106 tools): `dialog_surfer_status`,
+`run_archicad_dialog` (fields by id or by label), `create_3d_document` (Dialog Surfer when loaded, else Tapir),
+`read_archicad_palette`, `answer_archicad_prompt`. FDOC needs no change: Tapir `Create3DDocuments` already covers it.
 
 - **Recipe library:** one function per result (`new_3d_document`, `set_junction_order`, `new_mvo`, ...), built from the M4 catalogue, using labels instead of item IDs, with read-back through the API.
 - **Tools:** the same recipes as tools in `archicad-architect` (and in FDOC: `new_3d_document` uses Dialog Surfer when it is loaded, otherwise the other routes).
 - **Errors an agent can act on:** "Dialog Surfer not installed", "command not enabled: needs a selection", "dialog did not match".
 - **Acceptance:** an agent asked "make an isometric 3D Document of the selection" does it with no mention of dialogs in its tool calls.
 
-## M8 · Install anywhere (1.0) ⬜
+## M8 · Install anywhere (1.0) 🟡
+Built: GitHub Actions builds every push (DevKit downloaded per build) and attaches the `.apx` to the pre-release of a
+pushed `v*` tag; [install.ps1](install.ps1) downloads the newest release into Archicad's own `Add-Ons` folder (no
+Add-On Manager steps), and `-Uninstall` removes it. Still to do: the clean-machine test.
+
 - `.apx` on GitHub Releases, one per Archicad version; install guide; version check in `GetVersion`.
 - Optional: an installer that adds it to the Add-On Manager list.
 - **Acceptance:** a fresh Archicad 30 machine, no DevKit: installed from the release, `GetVersion` answers, the M2 test passes.
 
-## M9 · macOS ⬜
+## M9 · macOS 🟡
+Started: a platform layer (temp paths, timers, time, class names) and Windows-only code fenced off; the CI's `macos`
+job compiles an unsigned bundle (experimental). On macOS, prompts and file dialogs are not handled yet (M6 is Win32).
+
 Same DG library on Mac, so the add-on code should carry over. Needs a Mac build, Apple code signing and notarisation,
 and its own test of the observer and of M6 (no Win32 there: use Cocoa windows).
 - **Acceptance:** M2 test passes on Archicad 30 for Mac.

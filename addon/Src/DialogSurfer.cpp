@@ -35,7 +35,15 @@
 #include "UCPopup.hpp"
 
 #include <cstdio>
+#include <chrono>
+#include <ctime>
+#if defined (WINDOWS)
 #include <share.h>
+#else
+#include <cstdlib>
+#include <cxxabi.h>
+#include <dispatch/dispatch.h>
+#endif
 #include <typeinfo>
 #include <cstring>
 #include <string>
@@ -67,12 +75,53 @@ static std::string JsonStr (const std::string& s)
 	return out + "\"";
 }
 
-static std::wstring TempPath (const wchar_t* name)
+// --- Platform layer (Windows / macOS) -----------------------------------------------------------------------------
+
+static unsigned long long NowMs ()
+{
+	return (unsigned long long) std::chrono::duration_cast<std::chrono::milliseconds> (std::chrono::steady_clock::now ().time_since_epoch ()).count ();
+}
+
+#if defined (WINDOWS)
+typedef std::wstring PathStr;
+static PathStr TempPath (const char* name)
 {
 	wchar_t path[MAX_PATH];
 	GetTempPathW (MAX_PATH, path);
-	wcscat_s (path, MAX_PATH, name);
-	return path;
+	return PathStr (path) + GS::UniString (name).ToUStr ().Get ();
+}
+static FILE* OpenShared (const PathStr& p, const char* mode)   // readable by others while Archicad runs
+{
+	return _wfsopen (p.c_str (), GS::UniString (mode).ToUStr ().Get (), _SH_DENYNO);
+}
+static void RemoveFile (const PathStr& p) { _wremove (p.c_str ()); }
+static GS::UniString PathToUni (const PathStr& p) { return GS::UniString (p.c_str ()); }
+#else
+typedef std::string PathStr;
+static PathStr TempPath (const char* name)
+{
+	const char* dir = getenv ("TMPDIR");
+	PathStr base = dir != nullptr ? dir : "/tmp/";
+	if (!base.empty () && base.back () != '/') base += '/';
+	return base + name;
+}
+static FILE* OpenShared (const PathStr& p, const char* mode) { return fopen (p.c_str (), mode); }
+static void RemoveFile (const PathStr& p) { remove (p.c_str ()); }
+static GS::UniString PathToUni (const PathStr& p) { return GS::UniString (p.c_str (), CC_UTF8); }
+#endif
+
+static std::string ClassName (const std::type_info& t)
+{
+#if defined (WINDOWS)
+	std::string n = t.name ();
+	return n.rfind ("class ", 0) == 0 ? n.substr (6) : n;
+#else
+	int status = 0;
+	char* d = abi::__cxa_demangle (t.name (), nullptr, nullptr, &status);
+	std::string n = (status == 0 && d != nullptr) ? d : t.name ();
+	free (d);
+	return n;
+#endif
 }
 
 // --- Log ----------------------------------------------------------------------------------------------------------------
@@ -83,9 +132,16 @@ static FILE* gJson = nullptr;
 static void Log (const char* text)
 {
 	if (gLog == nullptr) return;
-	SYSTEMTIME t;
-	GetLocalTime (&t);
-	fprintf (gLog, "%02d:%02d:%02d.%03d  %s\n", t.wHour, t.wMinute, t.wSecond, t.wMilliseconds, text);
+	const auto now = std::chrono::system_clock::now ();
+	const std::time_t secs = std::chrono::system_clock::to_time_t (now);
+	const int ms = (int) (std::chrono::duration_cast<std::chrono::milliseconds> (now.time_since_epoch ()).count () % 1000);
+	std::tm t {};
+#if defined (WINDOWS)
+	localtime_s (&t, &secs);
+#else
+	localtime_r (&secs, &t);
+#endif
+	fprintf (gLog, "%02d:%02d:%02d.%03d  %s\n", t.tm_hour, t.tm_min, t.tm_sec, ms, text);
 	fflush (gLog);
 }
 
@@ -214,8 +270,7 @@ static void WalkPanel (const DG::Panel& panel, int depth, std::vector<ItemRec>& 
 		r.panel   = panelId;
 		r.item    = item->GetId ();
 		r.depth   = depth;
-		r.cls     = typeid (*item).name ();
-		if (r.cls.rfind ("class ", 0) == 0) r.cls = r.cls.substr (6);
+		r.cls     = ClassName (typeid (*item));
 		r.text    = U8 (DGGetItemText (panelId, r.item));
 		r.visible = item->IsVisible ();
 		DG::Rect rect = item->GetRect ();
@@ -292,6 +347,7 @@ static void LogRecs (const std::vector<ItemRec>& recs)
 }
 
 // --- Windows (non-DG) dialogs: prompts, file dialogs ------------------------------------------------------------------
+#if defined (WINDOWS)
 
 struct WinRec { HWND hwnd; std::string cls; std::string title; };
 
@@ -358,6 +414,8 @@ static std::string ChildrenToJson (const std::vector<ChildRec>& kids)
 	return out + "]";
 }
 
+#endif
+
 // --- Arms: what to do with the next dialog(s) -------------------------------------------------------------------------
 
 enum class FieldKind { Text, Long, Real };
@@ -375,7 +433,7 @@ struct Arm {
 	GS::UniString      title;               // exact, or "*" (any dialog; cancel only, no fields)
 	std::vector<Field> fields;
 	std::string        press = "none";      // accept | cancel | none | <button text>
-	ULONGLONG          expires = 0;         // GetTickCount64 deadline; 0 = never (arm file)
+	unsigned long long expires = 0;         // NowMs deadline; 0 = never (arm file)
 };
 
 static std::deque<Arm> gArms;               // JSON-armed steps, applied in order, one per dialog
@@ -411,10 +469,10 @@ static bool ParseAddress (const std::string& addr, Field& f)
 }
 
 // Reads %TEMP%\DialogSurfer.arm if present. Returns false when there is none.
-static bool ReadArmFile (Arm& arm, std::wstring& pathOut)
+static bool ReadArmFile (Arm& arm, PathStr& pathOut)
 {
-	pathOut = TempPath (L"DialogSurfer.arm");
-	FILE* f = _wfsopen (pathOut.c_str (), L"rb", _SH_DENYNO);
+	pathOut = TempPath ("DialogSurfer.arm");
+	FILE* f = OpenShared (pathOut, "rb");
 	if (f == nullptr) return false;
 	std::string all;
 	char chunk[1024];
@@ -517,6 +575,7 @@ static void ApplyToDG (DG::ModalDialog* d, const Arm& arm)
 	}
 }
 
+#if defined (WINDOWS)
 static HWND FindChildById (const std::vector<ChildRec>& kids, int id)
 {
 	for (const ChildRec& k : kids) if (k.id == id) return k.hwnd;
@@ -573,9 +632,11 @@ static void ApplyToWindows (const WinRec& w, const Arm& arm)
 	}
 }
 
+#endif
+
 static void DropExpired ()
 {
-	while (!gArms.empty () && gArms.front ().expires != 0 && GetTickCount64 () > gArms.front ().expires) {
+	while (!gArms.empty () && gArms.front ().expires != 0 && NowMs () > gArms.front ().expires) {
 		Log ("[arm] expired, dropped: " + U8 (gArms.front ().title));
 		gLast = Result ();
 		gLast.state = "expired";
@@ -597,14 +658,14 @@ static bool TakeArm (const GS::UniString& title, Arm& out)
 		gArms.pop_front ();
 		return true;
 	}
-	std::wstring path;
+	PathStr path;
 	Arm arm;
 	if (!ReadArmFile (arm, path)) return false;                // not armed: read-only
 	if (arm.title.IsEmpty () || !ArmMatches (arm, title) || !WildcardOk (arm)) {
 		Log ("[arm] arm file is for another dialog (or a wildcard that does not cancel): " + U8 (arm.title) + " (left untouched)");
 		return false;
 	}
-	_wremove (path.c_str ());                                 // one shot, before acting
+	RemoveFile (path);                                        // one shot, before acting
 	out = arm;
 	return true;
 }
@@ -631,6 +692,7 @@ static void InspectModal (const char* when)
 	}
 
 	// Not a DG dialog: a prompt or a Windows file dialog.
+#if defined (WINDOWS)
 	std::vector<WinRec> wins = NonDGDialogs ();
 	if (wins.empty ()) {
 		Log (std::string ("[") + when + "] modal state, but no dialog found");
@@ -643,8 +705,12 @@ static void InspectModal (const char* when)
 	JsonLine ("{\"kind\":\"windows\",\"title\":" + JsonStr (w.title) + ",\"class\":" + JsonStr (w.cls) + ",\"controls\":" + ChildrenToJson (kids) + "}");
 	Arm arm;
 	if (TakeArm (GS::UniString (w.title.c_str (), CC_UTF8), arm)) ApplyToWindows (w, arm);
+#else
+	Log (std::string ("[") + when + "] modal state without a DG dialog (a prompt or file dialog): not readable on macOS yet");
+#endif
 }
 
+#if defined (WINDOWS)
 static UINT_PTR gTimer = 0;
 
 static VOID CALLBACK DelayedInspect (HWND, UINT, UINT_PTR id, DWORD)
@@ -658,6 +724,22 @@ static void ScheduleInspect ()
 {
 	if (gTimer == 0) gTimer = SetTimer (nullptr, 0, 400, DelayedInspect);
 }
+#else
+static bool gTimerPending = false;
+
+static void DelayedInspect (void*)
+{
+	gTimerPending = false;
+	InspectModal ("+400ms");
+}
+
+static void ScheduleInspect ()
+{
+	if (gTimerPending) return;
+	gTimerPending = true;
+	dispatch_after_f (dispatch_time (DISPATCH_TIME_NOW, 400 * NSEC_PER_MSEC), dispatch_get_main_queue (), nullptr, DelayedInspect);
+}
+#endif
 
 class SurferObserver : public DG::ApplicationObserver {
 protected:
@@ -700,7 +782,7 @@ static std::string ReadStep (const GS::ObjectState& os, Arm& arm, Int32 timeoutM
 		}
 	}
 	if (!WildcardOk (arm)) return "title \"*\" (any dialog) is allowed only with press \"cancel\" and no fields";
-	arm.expires = GetTickCount64 () + (ULONGLONG) (timeoutMs > 0 ? timeoutMs : 15000);
+	arm.expires = NowMs () + (unsigned long long) (timeoutMs > 0 ? timeoutMs : 15000);
 	return std::string ();
 }
 
@@ -886,7 +968,7 @@ public:
 	GS::ObjectState Execute (const GS::ObjectState&, GS::ProcessControl&) const override
 	{
 		return GS::ObjectState ("version", GS::UniString (kVersion), "observerAttached", gObserver != nullptr,
-		                        "dialogsJsonl", GS::UniString (TempPath (L"DialogSurfer.dialogs.jsonl").c_str ()));
+		                        "dialogsJsonl", PathToUni (TempPath ("DialogSurfer.dialogs.jsonl")));
 	}
 };
 
@@ -903,8 +985,8 @@ GSErrCode RegisterInterface (void) { return NoError; }
 
 GSErrCode Initialize (void)
 {
-	gLog  = _wfsopen (TempPath (L"DialogSurfer.log").c_str (), L"ab", _SH_DENYNO);           // shared: readable while Archicad runs
-	gJson = _wfsopen (TempPath (L"DialogSurfer.dialogs.jsonl").c_str (), L"ab", _SH_DENYNO);
+	gLog  = OpenShared (TempPath ("DialogSurfer.log"), "ab");
+	gJson = OpenShared (TempPath ("DialogSurfer.dialogs.jsonl"), "ab");
 	Log (std::string ("---- Dialog Surfer ") + kVersion + " loaded");
 
 	ACAPI_AddOnAddOnCommunication_InstallAddOnCommandHandler (GS::NewOwned<RunDialogCommand> ());
