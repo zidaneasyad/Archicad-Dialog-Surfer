@@ -69,6 +69,28 @@ Raw JSON:
 The arm file `%TEMP%\DialogSurfer.arm` is a second, file-based way to arm it (see the header of
 [addon/Src/DialogSurfer.cpp](addon/Src/DialogSurfer.cpp)).
 
+## Only reachable through a dialog (found so far)
+Features that a person can reach in Archicad 30 but that neither the **official Archicad MCP server** nor **Tapir 3.0.0**
+can, checked against both command lists (2026-12-21). This list grows with the census ([ROADMAP.md](ROADMAP.md) M4),
+which opens every dialog command and compares it with both APIs.
+
+| Feature | Where in Archicad | Official MCP | Tapir 3.0.0 | Dialog Surfer |
+|---|---|---|---|---|
+| **Create, edit or rename a Model View Options combination** | Document › Model View › Model View Options... | Lists combinations and switches the current one only | Reads stored combinations only; its own docs: "the Archicad API has no function to change, rename or create a stored combination" | The whole dialog reads (every option row, check box and pop-up); the write recipe, including the nested "New..." dialog, is M5 |
+| **Make a 3D style the current one** in the 3D window | View › 3D Styles... | No 3D style field | Creates, changes and lists 3D styles; no "set current" | Not probed yet (census) |
+| **Remove a Surface's texture** | Options › Element Attributes › Surfaces... | — | Overwriting a surface keeps its texture (no way to clear it) | Not probed yet (census) |
+
+**Dialogs that stop automation** (not features, but they freeze a script until someone clicks): for example a modal dialog raised
+during railing creation on another story, after which every API call times out. Dialog Surfer logs every such dialog
+and `answer_prompt` / `Arm` can answer it.
+
+**No longer dialog-only** (the API has caught up; kept here so nobody builds a dialog route for them):
+| Feature | Now reachable through |
+|---|---|
+| New 3D Document | Tapir `Create3DDocuments` |
+| An Object's "Override Surfaces" | Tapir 3.0 `ModifyObjects` (`useObjectMaterials` false + `surfaceId`): to confirm live |
+| Moving an Opening by a transformation | Tapir 3.0 `SetOpeningDetails` now lists a transformation: to confirm live (it was refused in an earlier version) |
+
 ## Status
 Milestones and plan: [ROADMAP.md](ROADMAP.md).
 

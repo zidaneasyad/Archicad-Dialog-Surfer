@@ -72,8 +72,13 @@ jobs:
           fi
       - name: Build
         run: |
-          cmake -S addon -B build -G Xcode
-          cmake --build build --config RelWithDebInfo
+          set -o pipefail
+          cmake -S addon -B build -G Xcode 2>&1 | tee build.log
+          cmake --build build --config RelWithDebInfo 2>&1 | tee -a build.log
+      - name: Show the build errors
+        if: failure()
+        run: |
+          grep -E "error:|Error |CMake Error|fatal" build.log | head -15 | while IFS= read -r line; do echo "::error::${line:0:900}"; done
       - name: Pack the bundle
         run: |
           v=$(python3 -c "import json;print(json.load(open('addon/config.json'))['version'])")
