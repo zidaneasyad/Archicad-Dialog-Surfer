@@ -53,7 +53,9 @@ jobs:
           files: out/*.apx
 
   macos:
-    # Experimental (M9): compiles the macOS add-on bundle. Not code-signed and not yet tested in Archicad for Mac.
+    # Paused (M9 on hold): compiles the macOS add-on bundle, unsigned. Not finished: the macOS DevKit setup still fails.
+    # To turn it back on, delete the `if: false` line.
+    if: false
     runs-on: macos-latest
     continue-on-error: true
     steps:

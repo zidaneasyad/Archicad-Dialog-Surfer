@@ -103,7 +103,7 @@ Milestones and plan: [ROADMAP.md](ROADMAP.md).
 | Nested dialogs (`steps`) | Not yet tested |
 | Alerts ("Save changes?") | Seen, but they are not DG dialogs: not readable from inside |
 | Archicad-drawn pickers (pen, fill, surface), layer table | Found, values not read yet |
-| macOS | Compiles in CI (experimental, unsigned); not tested in Archicad for Mac; prompts and file dialogs Windows-only |
+| macOS | On hold. The source is prepared for it, but there is no Mac build yet |
 
 ## Probe results (Archicad 30 INT, a test project)
 1. **The hook fires for all of Archicad's own dialogs.** The dialog can't be found at `ModalStateBegin`, but 0.4 s later
@@ -131,8 +131,8 @@ The add-on carries its developer ID in its resources (MDID), so it loads in a fu
 It must be built for the matching Archicad version (this one: 30).
 
 ## Build (developers)
-Every push is built by GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)): Windows, plus an
-experimental macOS job. Pushing a tag `v*` attaches the builds to that tag's pre-release.
+Every push is built by GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)) on Windows (a macOS
+job is there but switched off). Pushing a tag `v*` attaches the builds to that tag's pre-release.
 
 Locally:
 Needs Visual Studio 2022 (v143), CMake 3.19+, and the [Archicad API DevKit 30.3000](https://github.com/GRAPHISOFT/archicad-api-devkit/releases/tag/30.3000).

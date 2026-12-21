@@ -16,7 +16,7 @@ Status key: ✅ done · 🟡 built, not yet tested live · ⬜ planned · 🔴 o
 | M6 | Prompts and file dialogs | 0.3 | 🟡 | — (in 0.3) |
 | M7 | Agents use it without knowing | 0.3 | 🟡 | — |
 | M8 | Install anywhere | 0.3 / 1.0 | 🟡 | — |
-| M9 | macOS | 0.3 / 1.x | 🟡 compiles in CI (experimental) | Mac to test |
+| M9 | macOS | 1.x | ⏸ on hold | Mac to test |
 
 **Testing:** all milestones built so far are tested together in one Archicad session: [TESTING.md](TESTING.md).
 
@@ -113,9 +113,10 @@ Add-On Manager steps), and `-Uninstall` removes it. Still to do: the clean-machi
 - Optional: an installer that adds it to the Add-On Manager list.
 - **Acceptance:** a fresh Archicad 30 machine, no DevKit: installed from the release, `GetVersion` answers, the M2 test passes.
 
-## M9 · macOS 🟡
-Started: a platform layer (temp paths, timers, time, class names) and Windows-only code fenced off; the CI's `macos`
-job compiles an unsigned bundle (experimental). On macOS, prompts and file dialogs are not handled yet (M6 is Win32).
+## M9 · macOS ⏸ on hold
+Started, then paused: the source has a platform layer (temp paths, timers, time, class names) and the Windows-only
+code is fenced off. The CI's `macos` job is in the workflow but switched off (`if: false`); its DevKit setup was not
+finished. On macOS, prompts and file dialogs are not handled yet (M6 is Win32).
 
 Same DG library on Mac, so the add-on code should carry over. Needs a Mac build, Apple code signing and notarisation,
 and its own test of the observer and of M6 (no Win32 there: use Cocoa windows).
