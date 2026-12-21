@@ -54,7 +54,7 @@ jobs:
 
   macos:
     # Experimental (M9): compiles the macOS add-on bundle. Not code-signed and not yet tested in Archicad for Mac.
-    runs-on: macos-14
+    runs-on: macos-latest
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
