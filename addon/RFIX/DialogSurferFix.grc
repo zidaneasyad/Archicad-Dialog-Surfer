@@ -1,0 +1,10 @@
+﻿
+'MDID' 32500 "Add-On Identifier" {
+	1131629125
+	2608410571
+}
+
+'STR#' 32000 "Add-on Name and Description" {
+/* [  1] */		"Dialog Surfer"
+/* [  2] */		"Sees Archicad's own dialogs from inside. Unarmed it only logs them to %TEMP%\\DialogSurfer.log; armed (JSON command DialogSurfer.* or arm file) it fills and confirms one named dialog."
+}

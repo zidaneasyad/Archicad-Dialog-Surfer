@@ -1,0 +1,13 @@
+{
+    "addOnName": "DialogSurfer",
+    "defaultLanguage": "INT",
+    "languages": [
+        "INT"
+    ],
+    "version": "0.2.0",
+    "copyright": {
+        "name": "ENZYME APD R&D",
+        "year": "2026"
+    },
+    "description": "Sees Archicad's own dialogs from inside; fills and confirms a named dialog when armed"
+}

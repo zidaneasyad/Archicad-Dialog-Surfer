@@ -1,0 +1,106 @@
+# Dialog Surfer
+
+**An Archicad add-on that lets automation get through Archicad's own dialogs.**
+
+> **Dialog Surfer MUST be installed in Archicad to fully automate Archicad from inside.** Without it, any command
+> whose only route is a dialog (New 3D Document, settings that only a dialog exposes, nested "New..." prompts) stops
+> an AI agent, a Tapir script or an MCP server: while a modal dialog is open, Archicad answers every JSON API call with
+> error 4001 *"Invalid program status (there is an open modal dialog)"*, and nothing outside can reach the dialog's
+> fields. With Dialog Surfer loaded, the dialog is filled and confirmed from inside Archicad, so the workflow carries on.
+
+## What it is
+A small C++ add-on (Archicad 30, Windows) that sits inside Archicad and watches its dialog library
+(`DG::ApplicationObserver`). Every time Archicad opens a modal dialog, Dialog Surfer reads it 0.4 s later: title,
+every item, every tab page, with text and values.
+
+- **Unarmed it is read-only.** It only writes what it sees to `%TEMP%\DialogSurfer.log`.
+- **Armed, it acts on one named dialog.** "Arm, then fire": the caller says *which* dialog (exact title), *which* fields
+  to set, and *which* button to press. Then it runs the menu command. Dialog Surfer fills that dialog and presses
+  OK (or Cancel). Any other dialog is left untouched, and an arm that isn't used within its timeout (default 15 s) is
+  dropped, so it can never act on a dialog the user opens later.
+
+## Seamless: called like any Archicad command
+Dialog Surfer registers its own JSON commands on Archicad's JSON port (19723 and up), next to Tapir's. Anything that
+talks to Archicad can call them through `API.ExecuteAddOnCommand`: a Python script, a Tapir script, the official
+Archicad MCP server, your own MCP server. An agent never has to "use Dialog Surfer": a tool such as
+`create_3d_document(ref_id, name)` calls it underneath.
+
+| Command (namespace `DialogSurfer`) | What it does |
+|---|---|
+| `RunDialogCommand` | Arms, then posts a menu command (`commandId`, e.g. 19461 New 3D Document). Returns at once; the dialog is filled and closed about 0.4 s after it opens |
+| `Arm` | Arms for a dialog that something else opens |
+| `GetLastResult` | `idle` / `armed` / `applied` / `expired` / `refused`, plus the read-back of every field it set |
+| `GetVersion` | Version, and whether the observer is attached |
+
+A step is `{"title": "...", "fields": [...], "press": "accept|cancel|none"}`. A field is
+`{"panel": <tab page id, 0 = the dialog>, "item": <id>, "text" | "long" | "real": <value>}`: item and panel IDs are
+the ones the log shows. `steps: [...]` arms several dialogs in the order they open (a dialog opened from a dialog).
+
+Python (standard library only, [python/dialog_surfer.py](python/dialog_surfer.py)):
+```python
+from dialog_surfer import Surfer
+s = Surfer(19723)
+s.new_3d_document("ISO-1", "Isometric front-left")     # opens, fills and confirms "New 3D Document"
+s.run_dialog_command(19461, "New 3D Document", [{"item": 4, "text": "ISO-2"}, {"item": 6, "text": "Another"}])
+```
+Raw JSON:
+```json
+{"command": "API.ExecuteAddOnCommand", "parameters": {
+  "addOnCommandId": {"commandNamespace": "DialogSurfer", "commandName": "RunDialogCommand"},
+  "addOnCommandParameters": {"commandId": 19461, "title": "New 3D Document",
+    "fields": [{"item": 4, "text": "ISO-1"}, {"item": 6, "text": "Isometric front-left"}], "press": "accept"}}}
+```
+The arm file `%TEMP%\DialogSurfer.arm` is a second, file-based way to arm it (see the header of
+[addon/Src/DialogSurfer.cpp](addon/Src/DialogSurfer.cpp)).
+
+## Status
+| | |
+|---|---|
+| Read any Archicad dialog, including fields inside tab pages | **Proven** (Archicad 30 INT) |
+| Fill text fields and press OK from inside (arm file) | **Proven**: New 3D Document made with no click |
+| JSON commands (`RunDialogCommand`, `Arm`, `GetLastResult`, `GetVersion`) | v0.2.0: compiles; **not yet tested live** |
+| Check box, pop-up and number values (`long`, `real`) | Not yet tested: some dialogs only update on a real click, so read the result back through the API |
+| Nested dialogs (`steps`) | Not yet tested |
+| Alerts ("Save changes?") | Seen, but they are not DG dialogs: not readable from inside |
+| Archicad-drawn pickers (pen, fill, surface), layer table | Found, values not read yet |
+| macOS | Not built. The DG library is the same; the build and code signing are not done |
+
+## Probe results (Archicad 30 INT, a test project)
+1. **The hook fires for all of Archicad's own dialogs.** The dialog can't be found at `ModalStateBegin`, but 0.4 s later
+   it can, fully filled. Example: New 3D Document has items 1 OK, 2 Cancel, 4 reference ID, 6 name.
+2. **Settings dialogs keep their fields inside tab pages**, reached with `DG::TabControl::GetTabPage`. Model View Options
+   reads completely: each element row's pop-up value and check boxes with labels (panel 1254 doors/windows, 1256 stair,
+   1265 railing). 7 panels show no items, and the Layers table (`DGHierarchicalTableView`) is not readable yet.
+3. **First write.** An isometric 3D Document of the selection was made with no click: Tapir
+   `Set3DProjectionSettings` (Isometric, azimuth 180) → menu command 1807 "Show Selection/Marquee" → arm → menu command
+   19461 "New 3D Document". Dialog Surfer set and read back both fields, then pressed OK; the dialog closed 32 ms later.
+4. **Wall Selection Settings**: 263 items of 32 control types, with real values (heights, angles, structural flags,
+   junction order), including the Model panel's "Override Surfaces" pickers with the surface names.
+   ([probe-results/](probe-results/))
+
+## Install (users)
+1. Copy `DialogSurfer.apx` to a folder of your choice (for example `Documents\Archicad Add-Ons`).
+2. Archicad: **Options › Add-On Manager › Edit list of available Add-Ons › Add...**, pick the file, tick it, then restart Archicad.
+3. Check: the log `%TEMP%\DialogSurfer.log` starts with `Dialog Surfer 0.2.0 loaded`.
+
+The add-on carries its developer ID in its resources (MDID), so it loads in a full Archicad licence with no DevKit.
+It must be built for the matching Archicad version (this one: 30).
+
+## Build (developers)
+Needs Visual Studio 2022 (v143), CMake 3.19+, and the [Archicad API DevKit 30.3000](https://github.com/GRAPHISOFT/archicad-api-devkit/releases/tag/30.3000).
+The DevKit's build scripts are under Graphisoft's licence, so they are not in this repo: copy
+`Examples/AddOnCommandTest/Tools` from your DevKit to `addon/Tools`.
+```bat
+set AC_DEVKIT=<path to>\Archicad API DevKit 30.3000
+cmake -S addon -B build -G "Visual Studio 17 2022" -A x64 -T v143
+cmake --build build --config RelWithDebInfo
+```
+Output: `build\RelWithDebInfo\DialogSurfer.apx`. Archicad locks a loaded `.apx`, so quit Archicad before rebuilding.
+To build under your own name, put your own developer ID and local ID in `addon/RFIX/DialogSurferFix.grc` (`'MDID'`).
+
+## Safety rules built in
+- It acts only on a dialog whose **exact title** matches the arm, and only once per arm.
+- An unused arm expires (default 15 s).
+- `RunDialogCommand` refuses to run when a dialog is already open, when the command does not exist, or when it is not
+  enabled now.
+- Unarmed it never sets an item or closes a dialog.

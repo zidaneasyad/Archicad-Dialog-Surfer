@@ -1,0 +1,210 @@
+13:00:23.357  ModalStateBegin
+13:00:23.358  ModalStateIncreased
+13:00:23.754  [+400ms] dialog id=-27 items=8 type=4 title=Layers (Model Views)
+13:00:23.756       item   1  class DG::Button               text=OK
+13:00:23.756       item   2  class DG::Button               text=Cancel
+13:00:23.894       item   3  class UC::RollDown             text=
+13:00:23.909       item   4  class DG::SimpleTab            text=
+13:00:23.909         tab 1/1 (panel id 1264, selected 1)
+13:00:23.909         item   2  class UD::ImprovedSearchEdit   text=
+13:00:23.926         item   3  class DG::PopUp                val=1 text=
+13:00:23.941         item   4  class DG::IconButton           text=
+13:00:23.958         item   5  class DG::SingleSelTreeView    text=
+13:00:23.979         item   6  class DG::Splitter             text=
+13:00:23.979         item   7  class DG::TextEdit             text=1
+13:00:23.979         item   8  class VBAD::Rename::InlineTextEdit text=
+13:00:23.979         item   9  class DG::TextEdit             text=
+13:00:23.998         item  10  class UD::ImprovedListBox<class DG::ListBox> text=
+13:00:23.998         item  11  class DG::SplitButton          text=New
+13:00:24.018         item  12  class DG::IconButton           text=
+13:00:24.033         item  13  class DG::IconPushRadio        val=0 text=
+13:00:24.053         item  14  class DG::IconPushRadio        val=1 text=
+13:00:24.053         item  15  class DG::IconPushRadio        val=0 text=
+13:00:24.053         item  16  class DG::IconButton           text=
+13:00:24.053         item  17  class DG::IconButton           text=
+13:00:24.053       item   5  class UC::RollDown             text=
+13:00:24.054       item   6  class DG::SimpleTab            text=
+13:00:24.054         tab 1/1 (panel id 1273, selected 1)
+13:00:24.054         item   1  class DG::LeftText             text=Layer Combinations
+13:00:24.054         item   2  class DG::TextEdit             text=1
+13:00:24.054         item   3  class VBAD::Rename::InlineTextEdit text=
+13:00:24.054         item   4  class DG::MultiSelListBox      text=
+13:00:24.054         item   5  class DG::Button               text=New...
+13:00:24.054         item   6  class DG::IconButton           text=
+13:00:24.054         item   7  class DG::IconButton           text=
+13:00:24.054       item   7  class DG::Splitter             text=
+13:00:25.613  ModalStateEnd
+13:00:25.613  ModalStateDecreased
+13:00:26.692  ModalStateBegin
+13:00:26.692  ModalStateIncreased
+13:00:27.097  [+400ms] dialog id=-27 items=29 type=4 title=Model View Options
+13:00:27.097       item   1  class DG::Button               text=OK
+13:00:27.097       item   2  class DG::Button               text=Cancel
+13:00:27.097       item   3  class UC::RollDown             text=
+13:00:27.099       item   4  class DG::SimpleTab            text=
+13:00:27.099         tab 1/1 (panel id 1253, selected 1)
+13:00:27.099         item   1  class UD::ImprovedSearchEdit   text=
+13:00:27.099         item   2  class DG::MultiSelListBox      text=
+13:00:27.099         item   3  class DG::Button               text=New...
+13:00:27.099         item   4  class DG::Button               text=Delete
+13:00:27.099         item   5  class DG::IconButton           text=
+13:00:27.099         item   6  class DG::IconButton           text=
+13:00:27.099         item   7  class DG::Splitter             text=
+13:00:27.099       item   5  class DG::Splitter             text=
+13:00:27.099       item   6  class DG::SimpleTab            text=
+13:00:27.099         tab 1/1 (panel id 1274, selected 1)
+13:00:27.099         item   1  class DG::RightText            text=Editable: 1
+13:00:27.099         item   2  class DG::LeftText             text=Name:
+13:00:27.099       item   7  class UC::RollDown             text=
+13:00:27.099       item   8  class DG::SimpleTab            text=
+13:00:27.099         tab 1/1 (panel id 1254, selected 1)
+13:00:27.099         item   1  class DG::LeftText             text=Door
+13:00:27.099         item   2  class DG::PopUp                val=1 text=
+13:00:27.099         item   3  class DG::CheckBox             val=1 text=with Marker
+13:00:27.099         item   4  class DG::CheckBox             val=0 text=with Contour
+13:00:27.099         item   5  class DG::UserItem             text=
+13:00:27.099         item   6  class DG::LeftText             text=Window
+13:00:27.099         item   7  class DG::PopUp                val=1 text=
+13:00:27.099         item   8  class DG::CheckBox             val=1 text=with Marker
+13:00:27.100         item   9  class DG::CheckBox             val=0 text=with Contour
+13:00:27.100         item  10  class DG::UserItem             text=
+13:00:27.100         item  11  class DG::LeftText             text=Skylight
+13:00:27.100         item  12  class DG::PopUp                val=1 text=
+13:00:27.100         item  13  class DG::CheckBox             val=1 text=with Marker
+13:00:27.100         item  14  class DG::UserItem             text=
+13:00:27.100         item  16  class DG::CheckBox             val=1 text=with Symbol
+13:00:27.100         item  17  class DG::UserItem             text=
+13:00:27.100         item  18  class DG::LeftText             text=Beam
+13:00:27.100         item  19  class DG::PopUp                val=1 text=
+13:00:27.100         item  20  class DG::UserItem             text=
+13:00:27.100         item  21  class DG::LeftText             text=Zone
+13:00:27.101         item  22  class DG::CheckBox             val=0 text=Show Zone Stamps
+13:00:27.101         item  23  class DG::LeftText             text=Slab
+13:00:27.101         item  24  class DG::PopUp                val=1 text=
+13:00:27.102         item  25  class DG::UserItem             text=
+13:00:27.102         item  26  class DG::CheckBox             val=0 text=Hidden Line under Slab
+13:00:27.102         item  27  class DG::LeftText             text=Opening
+13:00:27.102         item  28  class DG::PopUp                val=1 text=
+13:00:27.102         item  29  class DG::UserItem             text=
+13:00:27.102         item  30  class DG::Separator            text=
+13:00:27.102         item  31  class DG::Separator            text=
+13:00:27.102         item  32  class DG::IconButton           text=
+13:00:27.103         item  33  class DG::CheckBox             val=0 text=Hidden Line under Slab
+13:00:27.103         item  34  class DG::Separator            text=
+13:00:27.103         item  35  class DG::Separator            text=
+13:00:27.103         item  36  class DG::Separator            text=
+13:00:27.103         item  37  class DG::Separator            text=
+13:00:27.103         item  38  class DG::Separator            text=
+13:00:27.103         item  39  class DG::CheckBox             val=1 text=with Axis Line
+13:00:27.103       item   9  class UC::RollDown             text=
+13:00:27.104       item  10  class DG::SimpleTab            text=
+13:00:27.104         tab 1/1 (panel id 1273, selected 1)
+13:00:27.104         item   1  class DG::LeftText             text=Curtain Wall Components:
+13:00:27.104         item   2  class DG::UserItem             text=
+13:00:27.104         item   3  class DG::CheckBox             val=1 text=Frames
+13:00:27.104         item   4  class DG::CheckBox             val=1 text=Panels
+13:00:27.104         item   5  class DG::CheckBox             val=1 text=Junctions
+13:00:27.104         item   6  class DG::CheckBox             val=1 text=Accessories
+13:00:27.104         item   7  class DG::IconItem             text=
+13:00:27.104         item   8  class DG::IconItem             text=
+13:00:27.104         item   9  class DG::IconItem             text=
+13:00:27.104         item  10  class DG::IconItem             text=
+13:00:27.104         item  11  class DG::IconPushRadio        val=1 text=
+13:00:27.104         item  12  class DG::IconPushRadio        val=0 text=
+13:00:27.105         item  13  class DG::IconPushRadio        val=0 text=
+13:00:27.105         item  14  class DG::IconPushRadio        val=0 text=
+13:00:27.105         item  15  class DG::IconPushRadio        val=0 text=
+13:00:27.105         item  16  class DG::IconPushRadio        val=1 text=
+13:00:27.105         item  17  class DG::IconPushRadio        val=0 text=
+13:00:27.105         item  18  class DG::IconPushRadio        val=0 text=
+13:00:27.106         item  19  class DG::IconPushRadio        val=0 text=
+13:00:27.106         item  20  class DG::IconPushRadio        val=1 text=
+13:00:27.106         item  21  class DG::IconPushRadio        val=0 text=
+13:00:27.106         item  22  class DG::IconPushRadio        val=0 text=
+13:00:27.106         item  23  class DG::IconPushRadio        val=0 text=
+13:00:27.106         item  24  class DG::IconPushRadio        val=1 text=
+13:00:27.106         item  25  class DG::IconPushRadio        val=0 text=
+13:00:27.106         item  26  class DG::IconPushRadio        val=0 text=
+13:00:27.106       item  11  class UC::RollDown             text=
+13:00:27.106       item  12  class DG::SimpleTab            text=
+13:00:27.106         tab 1/1 (panel id 1256, selected 1)
+13:00:27.106         item   1  class DG::LeftText             text=Stair 3D and Section/Elevation:
+13:00:27.106         item   2  class DG::RadioButton          val=1 text=Full
+13:00:27.106         item   3  class DG::RadioButton          val=0 text=Schematic
+13:00:27.106         item   4  class DG::UserItem             text=
+13:00:27.107         item   5  class DG::Button               text=Attributes...
+13:00:27.107         item   6  class DG::Separator            text=
+13:00:27.107         item   7  class DG::LeftText             text=Stair Symbol:
+13:00:27.107         item   8  class DG::LeftText             text=Components:
+13:00:27.107         item   9  class DG::CheckBox             val=1 text=Tread Accessories
+13:00:27.107         item  10  class DG::CheckBox             val=1 text=Structure - Monolithic
+13:00:27.107         item  11  class DG::CheckBox             val=1 text=Structure - Beam
+13:00:27.107         item  12  class DG::CheckBox             val=1 text=Structure - Cantilevered
+13:00:27.107         item  13  class DG::CheckBox             val=1 text=Structure - Stringers
+13:00:27.107         item  14  class DG::CheckBox             val=1 text=Walking Line
+13:00:27.107         item  15  class DG::CheckBox             val=1 text=Numbering
+13:00:27.107         item  16  class DG::CheckBox             val=1 text=Up / Down Text
+13:00:27.107         item  17  class DG::CheckBox             val=1 text=Description
+13:00:27.107         item  18  class DG::IconItem             text=
+13:00:27.107         item  19  class DG::IconItem             text=
+13:00:27.107         item  20  class DG::IconItem             text=
+13:00:27.107         item  21  class DG::IconItem             text=
+13:00:27.107         item  22  class DG::IconItem             text=
+13:00:27.107         item  23  class DG::IconItem             text=
+13:00:27.107         item  24  class DG::IconItem             text=
+13:00:27.107         item  25  class DG::IconItem             text=
+13:00:27.108         item  26  class DG::IconItem             text=
+13:00:27.108         item  27  class DG::CheckBox             val=0 text=Headroom
+13:00:27.108       item  13  class UC::RollDown             text=
+13:00:27.108       item  14  class DG::SimpleTab            text=
+13:00:27.108         tab 1/1 (panel id 1265, selected 1)
+13:00:27.108         item   1  class DG::LeftText             text=Railing 3D and Section/Elevation:
+13:00:27.108         item   2  class DG::RadioButton          val=1 text=Full
+13:00:27.108         item   3  class DG::RadioButton          val=0 text=Simplified
+13:00:27.108         item   4  class DG::RadioButton          val=0 text=Schematic
+13:00:27.108         item   5  class DG::UserItem             text=
+13:00:27.108         item   6  class DG::Button               text=Attributes...
+13:00:27.108         item   7  class DG::Separator            text=
+13:00:27.108         item   8  class DG::LeftText             text=Railing Plan Symbol Components
+13:00:27.108         item   9  class DG::CheckBox             val=1 text=Posts
+13:00:27.108         item  10  class DG::CheckBox             val=1 text=Toprail
+13:00:27.108         item  11  class DG::CheckBox             val=1 text=Handrails
+13:00:27.108         item  12  class DG::CheckBox             val=1 text=Rails
+13:00:27.108         item  13  class DG::CheckBox             val=1 text=Inner Posts
+13:00:27.108         item  14  class DG::CheckBox             val=1 text=Balusters
+13:00:27.108         item  15  class DG::CheckBox             val=1 text=Panels
+13:00:27.108         item  16  class DG::IconItem             text=
+13:00:27.108         item  17  class DG::IconItem             text=
+13:00:27.108         item  18  class DG::IconItem             text=
+13:00:27.108         item  19  class DG::IconItem             text=
+13:00:27.109         item  20  class DG::IconItem             text=
+13:00:27.109         item  21  class DG::IconItem             text=
+13:00:27.109       item  15  class UC::RollDown             text=
+13:00:27.109       item  16  class DG::SimpleTab            text=
+13:00:27.109         tab 1/1 (panel id 28500, selected 1)
+13:00:27.109       item  17  class UC::RollDown             text=
+13:00:27.109       item  18  class DG::SimpleTab            text=
+13:00:27.109         tab 1/1 (panel id 28501, selected 1)
+13:00:27.109       item  19  class UC::RollDown             text=
+13:00:27.109       item  20  class DG::SimpleTab            text=
+13:00:27.109         tab 1/1 (panel id 28502, selected 1)
+13:00:27.109       item  21  class UC::RollDown             text=
+13:00:27.109       item  22  class DG::SimpleTab            text=
+13:00:27.109         tab 1/1 (panel id 28503, selected 1)
+13:00:27.109       item  23  class UC::RollDown             text=
+13:00:27.110       item  24  class DG::SimpleTab            text=
+13:00:27.110         tab 1/1 (panel id 28504, selected 1)
+13:00:27.110       item  25  class UC::RollDown             text=
+13:00:27.110       item  26  class DG::SimpleTab            text=
+13:00:27.110         tab 1/1 (panel id 28505, selected 1)
+13:00:27.110       item  27  class UC::RollDown             text=
+13:00:27.110       item  28  class DG::SimpleTab            text=
+13:00:27.110         tab 1/1 (panel id 5008, selected 1)
+13:00:27.111         item   3  class UC::PopupControl         text=
+13:00:27.111         item   6  class UC::PopupControl         text=
+13:00:27.111         item   9  class UC::PopupControl         text=
+13:00:27.111         item  12  class UC::PopupControl         text=
+13:00:27.111         item  15  class UC::PopupControl         text=
+13:00:27.111         item  18  class UC::PopupControl         text=
+13:00:28.850  ModalStateEnd
+13:00:28.850  ModalStateDecreased

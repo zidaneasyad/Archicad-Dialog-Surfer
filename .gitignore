@@ -1,0 +1,4 @@
+build/
+*.apx
+addon/Tools/
+__pycache__/

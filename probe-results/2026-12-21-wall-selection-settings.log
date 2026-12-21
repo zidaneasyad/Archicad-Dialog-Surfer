@@ -1,0 +1,263 @@
+13:10:56.031  [+400ms] dialog id=-27 items=17 type=4 title=Wall Selection Settings
+13:10:56.031       item   1  class DG::Button               text=OK
+13:10:56.031       item   2  class DG::Button               text=Cancel
+13:10:56.031       item   3  class DG::SimpleTab            text=
+13:10:56.031         tab 1/1 (panel id 20180, selected 1)
+13:10:56.032         item   1  class DG::PushCheck            val=0 text=
+13:10:56.032         item   2  class DG::TextEdit             text=
+13:10:56.032       item   4  class UC::RollDown             text=
+13:10:56.032       item   5  class DG::SimpleTab            text=
+13:10:56.032         tab 1/1 (panel id 20450, selected 1)
+13:10:56.032         item   1  class DG::LeftText             text=Top Link:
+13:10:56.032         item   2  class DG::PopUp                val=2 text=
+13:10:56.032         item   3  class DG::IconItem             text=
+13:10:56.032         item   4  class DG::IconItem             text=
+13:10:56.032         item   5  class DG::LengthEdit           text=0
+13:10:56.032         item   6  class DG::IconItem             text=
+13:10:56.032         item   7  class DG::LengthEdit           text=3000
+13:10:56.032         item   8  class DG::LengthEdit           text=0
+13:10:56.032         item   9  class DG::LeftText             text=Home Story:
+13:10:56.033         item  10  class DG::PopUp                val=3 text=
+13:10:56.033         item  11  class DG::RightText            text=to Project Zero
+13:10:56.033         item  12  class UC::UC257                text=
+13:10:56.033         item  13  class DG::IconItem             text=
+13:10:56.033         item  14  class DG::LengthEdit           text=0
+13:10:56.033         item  15  class DG::Separator            text=
+13:10:56.033         item  16  class UC::UC259                text=
+13:10:56.033         item  17  class DG::PushCheck            val=0 text=MISSING
+13:10:56.033         item  18  class DG::PushCheck            val=0 text=Generic Wall/Shell
+13:10:56.033         item  19  class DG::PushCheck            val=0 text=Custom
+13:10:56.033         item  20  class DG::Separator            text=
+13:10:56.033         item  21  class UC::UC259                text=
+13:10:56.033         item  22  class DG::IconItem             text=
+13:10:56.033         item  23  class DG::IconItem             text=
+13:10:56.034         item  24  class DG::IconItem             text=
+13:10:56.034         item  25  class DG::IconItem             text=
+13:10:56.034         item  26  class DG::IconItem             text=
+13:10:56.034         item  27  class DG::LengthEdit           text=300
+13:10:56.034         item  28  class UC::UC259                text=
+13:10:56.034         item  29  class DG::IconItem             text=
+13:10:56.034         item  30  class DG::IconItem             text=
+13:10:56.034         item  31  class DG::IconItem             text=
+13:10:56.034         item  32  class DG::AngleEdit            text=90.00°
+13:10:56.034         item  33  class DG::LengthEdit           text=300
+13:10:56.034         item  34  class DG::CheckBox             val=0 text=PolyWall Corners can change
+13:10:56.034         item  35  class DG::IconItem             text=
+13:10:56.034         item  36  class DG::AngleEdit            text=90.00°
+13:10:56.034         item  37  class DG::Separator            text=
+13:10:56.034         item  38  class DG::LeftText             text=Reference Line:
+13:10:56.034         item  39  class DG::IconItem             text=
+13:10:56.035         item  40  class UC::PopupControl         text=
+13:10:56.035         item  41  class DG::IconPushCheck        val=0 text=
+13:10:56.035         item  42  class DG::IconItem             text=
+13:10:56.035         item  43  class DG::IconItem             text=
+13:10:56.035       item   6  class UC::RollDown             text=
+13:10:56.035       item   7  class DG::SimpleTab            text=
+13:10:56.035         tab 1/1 (panel id 6000, selected 1)
+13:10:56.035         item   2  class DG::IntEdit              val=0 text=0
+13:10:56.035         item   3  class DG::PosIntEdit           val=0 text=0
+13:10:56.035         item   4  class UC::UC257                text=
+13:10:56.035         item   5  class UC::UC261                text=
+13:10:56.035         item   6  class DG::Slider               val=0 text=
+13:10:56.035         item   7  class UC::PopupControl         text=
+13:10:56.036         item   8  class DG::LengthEdit           text=0
+13:10:56.036         item   9  class DG::AreaEdit             text=0.00
+13:10:56.036         item  10  class DG::VolumeEdit           text=0.00
+13:10:56.036         item  11  class DG::AngleEdit            text=0.00°
+13:10:56.036         item  12  class DG::PolarAngleEdit       text=0.00°
+13:10:56.036         item  13  class DG::TextEdit             text=
+13:10:56.036         item  14  class DG::RealEdit             text=0.00
+13:10:56.036         item  15  class DG::RealEdit             text=0.00
+13:10:56.036         item  16  class DG::SAMQuantityEdit      text=0.00
+13:10:56.036         item  17  class DG::SAMQuantityEdit      text=0.00
+13:10:56.036         item  18  class DG::SAMQuantityEdit      text=0.00
+13:10:56.036         item  19  class DG::SAMQuantityEdit      text=0.00
+13:10:56.037         item  20  class DG::SAMQuantityEdit      text=0.00
+13:10:56.037         item  21  class DG::SAMQuantityEdit      text=0.00
+13:10:56.037         item  22  class DG::SAMQuantityEdit      text=0.00
+13:10:56.037         item  23  class DG::SAMQuantityEdit      text=0.00
+13:10:56.037         item  24  class DG::SAMQuantityEdit      text=0.00
+13:10:56.037         item  25  class DG::SAMQuantityEdit      text=0.00
+13:10:56.037         item  26  class DG::SAMQuantityEdit      text=0.00
+13:10:56.037         item  27  class DG::SAMQuantityEdit      text=0.00
+13:10:56.037         item  28  class DG::Button               text=
+13:10:56.037         item  29  class DG::IconButton           text=
+13:10:56.037         item  30  class UC::PopupControl         text=
+13:10:56.037         item  31  class DG::PushCheck            val=0 text=
+13:10:56.037       item   8  class UC::RollDown             text=
+13:10:56.037       item   9  class DG::SimpleTab            text=
+13:10:56.037         tab 1/1 (panel id 20451, selected 1)
+13:10:56.038         item   2  class DG::IntEdit              val=0 text=0
+13:10:56.038         item   3  class DG::PosIntEdit           val=0 text=0
+13:10:56.038         item   4  class UC::UC257                text=
+13:10:56.038         item   5  class UC::UC261                text=
+13:10:56.038         item   6  class DG::Slider               val=0 text=
+13:10:56.038         item   7  class UC::PopupControl         text=
+13:10:56.038         item   8  class DG::LengthEdit           text=0
+13:10:56.038         item   9  class DG::AreaEdit             text=0.00
+13:10:56.038         item  10  class DG::VolumeEdit           text=0.00
+13:10:56.038         item  11  class DG::AngleEdit            text=0.00°
+13:10:56.038         item  12  class DG::PolarAngleEdit       text=0.00°
+13:10:56.038         item  13  class DG::TextEdit             text=
+13:10:56.038         item  14  class DG::RealEdit             text=0.00
+13:10:56.038         item  15  class DG::RealEdit             text=0.00
+13:10:56.039         item  16  class DG::SAMQuantityEdit      text=0.00
+13:10:56.039         item  17  class DG::SAMQuantityEdit      text=0.00
+13:10:56.039         item  18  class DG::SAMQuantityEdit      text=0.00
+13:10:56.039         item  19  class DG::SAMQuantityEdit      text=0.00
+13:10:56.039         item  20  class DG::SAMQuantityEdit      text=0.00
+13:10:56.039         item  21  class DG::SAMQuantityEdit      text=0.00
+13:10:56.039         item  22  class DG::SAMQuantityEdit      text=0.00
+13:10:56.039         item  23  class DG::SAMQuantityEdit      text=0.00
+13:10:56.039         item  24  class DG::SAMQuantityEdit      text=0.00
+13:10:56.039         item  25  class DG::SAMQuantityEdit      text=0.00
+13:10:56.039         item  26  class DG::SAMQuantityEdit      text=0.00
+13:10:56.039         item  27  class DG::SAMQuantityEdit      text=0.00
+13:10:56.039         item  28  class DG::Button               text=
+13:10:56.039         item  29  class DG::IconButton           text=
+13:10:56.040         item  30  class UC::PopupControl         text=
+13:10:56.040         item  31  class DG::PushCheck            val=0 text=
+13:10:56.040       item  10  class UC::RollDown             text=
+13:10:56.040       item  11  class DG::SimpleTab            text=
+13:10:56.040         tab 1/1 (panel id 20452, selected 1)
+13:10:56.040         item   1  class DG::LeftText             text=Override Surfaces:
+13:10:56.040         item   2  class DG::IconPushCheck        val=1 text=
+13:10:56.040         item   3  class DG::IconItem             text=
+13:10:56.040         item   4  class DG::PushCheck            val=0 text=Wood - Mid Tone Oak Straight Cut 8 (Vertical)
+13:10:56.040         item   5  class DG::IconPushCheck        val=1 text=
+13:10:56.040         item   6  class DG::IconItem             text=
+13:10:56.040         item   7  class DG::PushCheck            val=0 text=Wood - Mid Tone Oak Straight Cut 8 (Vertical)
+13:10:56.040         item   8  class DG::IconPushCheck        val=1 text=
+13:10:56.040         item   9  class DG::IconItem             text=
+13:10:56.040         item  10  class DG::PushCheck            val=0 text=Wood - Mid Tone Oak Straight Cut 8 (Vertical)
+13:10:56.040         item  11  class DG::IconPushCheck        val=0 text=
+13:10:56.040         item  12  class DG::Separator            text=
+13:10:56.040         item  13  class DG::LeftText             text=Junction Order:
+13:10:56.040         item  14  class DG::IconItem             text=
+13:10:56.041         item  15  class DG::PosIntEdit           val=8 text=8
+13:10:56.041         item  16  class DG::EditSpin             text=
+13:10:56.041         item  17  class DG::Button               text=Log Details...
+13:10:56.041         item  18  class DG::CheckBox             val=0 text=End Surfaces: Override using Adjoining Walls
+13:10:56.041         item  19  class DG::CheckBox             val=0 text=Align Texture to Wall Edges
+13:10:56.041         item  20  class DG::LeftText             text=Custom Texture Alignment:
+13:10:56.041         item  21  class DG::PushCheck            val=0 text=Reset Texture
+13:10:56.041         item  22  class DG::Separator            text=
+13:10:56.041         item  23  class DG::LeftText             text=Relation To Zones:
+13:10:56.041       item  12  class UC::RollDown             text=
+13:10:56.041       item  13  class DG::SimpleTab            text=
+13:10:56.041         tab 1/1 (panel id 2001, selected 1)
+13:10:56.041         item   1  class DG::LeftText             text=Structural Function:
+13:10:56.041         item   2  class DG::PopUp                val=3 text=
+13:10:56.041         item   3  class DG::CheckBox             val=1 text=Structural Member
+13:10:56.041         item   4  class DG::Separator            text=
+13:10:56.041         item   5  class DG::CheckBox             val=1 text=Ignore small openings
+13:10:56.041         item   6  class DG::CheckBox             val=1 text=Stretch & Cutback
+13:10:56.041         item   7  class DG::CheckBox             val=1 text=Offset
+13:10:56.041         item   8  class DG::RightText            text=to Structural Analytical Model
+13:10:56.041         item   9  class UC::PopupControl         text=
+13:10:56.041         item  10  class DG::RightText            text=ez:
+13:10:56.041         item  11  class DG::LengthEdit           text=0
+13:10:56.041         item  12  class UD::ImprovedUserItem     text=
+13:10:56.042         item  14  class DG::PopUp                val=3 text=
+13:10:56.042         item  16  class DG::IconPushCheck        val=0 text=
+13:10:56.042         item  17  class DG::IntEdit              val=0 text=0
+13:10:56.042         item  18  class DG::PosIntEdit           val=0 text=0
+13:10:56.042         item  19  class UC::UC257                text=
+13:10:56.042         item  20  class UC::UC261                text=
+13:10:56.042         item  21  class DG::Slider               val=0 text=
+13:10:56.042         item  22  class UC::PopupControl         text=
+13:10:56.042         item  23  class DG::LengthEdit           text=0
+13:10:56.042         item  24  class DG::AreaEdit             text=0.00
+13:10:56.042         item  25  class DG::VolumeEdit           text=0.00
+13:10:56.042         item  26  class DG::AngleEdit            text=0.00°
+13:10:56.043         item  27  class DG::PolarAngleEdit       text=0.00°
+13:10:56.043         item  28  class DG::TextEdit             text=
+13:10:56.043         item  29  class DG::RealEdit             text=0.00
+13:10:56.043         item  30  class DG::RealEdit             text=0.00
+13:10:56.043         item  31  class DG::SAMQuantityEdit      text=0.00
+13:10:56.043         item  32  class DG::SAMQuantityEdit      text=0.00
+13:10:56.043         item  33  class DG::SAMQuantityEdit      text=0.00
+13:10:56.043         item  34  class DG::SAMQuantityEdit      text=0.00
+13:10:56.043         item  35  class DG::SAMQuantityEdit      text=0.00
+13:10:56.043         item  36  class DG::SAMQuantityEdit      text=0.00
+13:10:56.043         item  37  class DG::SAMQuantityEdit      text=0.00
+13:10:56.043         item  38  class DG::SAMQuantityEdit      text=0.00
+13:10:56.043         item  39  class DG::SAMQuantityEdit      text=0.00
+13:10:56.043         item  40  class DG::SAMQuantityEdit      text=0.00
+13:10:56.044         item  41  class DG::SAMQuantityEdit      text=0.00
+13:10:56.044         item  42  class DG::SAMQuantityEdit      text=0.00
+13:10:56.044         item  43  class DG::Button               text=
+13:10:56.044         item  44  class DG::IconButton           text=
+13:10:56.044         item  45  class UC::PopupControl         text=
+13:10:56.044         item  46  class DG::PushCheck            val=0 text=
+13:10:56.044       item  14  class UC::RollDown             text=
+13:10:56.044       item  15  class DG::SimpleTab            text=
+13:10:56.044         tab 1/1 (panel id 20197, selected 1)
+13:10:56.044         item   1  class DG::IconItem             text=
+13:10:56.044         item   2  class DG::LeftText             text=
+13:10:56.044         item   4  class DG::Splitter             text=
+13:10:56.044         item   5  class UD::ImprovedSearchEdit   text=
+13:10:56.044         item   7  class DG::IntEdit              val=0 text=0
+13:10:56.045         item   8  class DG::PosIntEdit           val=0 text=0
+13:10:56.045         item   9  class UC::UC257                text=
+13:10:56.045         item  10  class UC::UC261                text=
+13:10:56.045         item  11  class DG::Slider               val=0 text=
+13:10:56.045         item  12  class UC::PopupControl         text=
+13:10:56.045         item  13  class DG::LengthEdit           text=0
+13:10:56.045         item  14  class DG::AreaEdit             text=0.00
+13:10:56.045         item  15  class DG::VolumeEdit           text=0.00
+13:10:56.045         item  16  class DG::AngleEdit            text=0.00°
+13:10:56.045         item  17  class DG::PolarAngleEdit       text=0.00°
+13:10:56.045         item  18  class DG::TextEdit             text=
+13:10:56.045         item  19  class DG::RealEdit             text=0.00
+13:10:56.045         item  20  class DG::RealEdit             text=0.00
+13:10:56.045         item  21  class DG::SAMQuantityEdit      text=0.00
+13:10:56.046         item  22  class DG::SAMQuantityEdit      text=0.00
+13:10:56.046         item  23  class DG::SAMQuantityEdit      text=0.00
+13:10:56.046         item  24  class DG::SAMQuantityEdit      text=0.00
+13:10:56.046         item  25  class DG::SAMQuantityEdit      text=0.00
+13:10:56.046         item  26  class DG::SAMQuantityEdit      text=0.00
+13:10:56.046         item  27  class DG::SAMQuantityEdit      text=0.00
+13:10:56.046         item  28  class DG::SAMQuantityEdit      text=0.00
+13:10:56.046         item  29  class DG::SAMQuantityEdit      text=0.00
+13:10:56.046         item  30  class DG::SAMQuantityEdit      text=0.00
+13:10:56.046         item  31  class DG::SAMQuantityEdit      text=0.00
+13:10:56.046         item  32  class DG::SAMQuantityEdit      text=0.00
+13:10:56.046         item  33  class DG::Button               text=
+13:10:56.046         item  34  class DG::IconButton           text=
+13:10:56.046         item  35  class UC::PopupControl         text=
+13:10:56.048         item  36  class DG::PushCheck            val=0 text=
+13:10:56.048         item  37  class DG::SingleSelListBox     text=
+13:10:56.048         item  38  class DG::IntEdit              val=0 text=0
+13:10:56.048         item  39  class DG::PosIntEdit           val=0 text=0
+13:10:56.048         item  40  class UC::UC257                text=
+13:10:56.048         item  41  class UC::UC261                text=
+13:10:56.048         item  42  class DG::Slider               val=0 text=
+13:10:56.048         item  43  class UC::PopupControl         text=
+13:10:56.048         item  44  class DG::LengthEdit           text=0
+13:10:56.048         item  45  class DG::AreaEdit             text=0.00
+13:10:56.048         item  46  class DG::VolumeEdit           text=0.00
+13:10:56.048         item  47  class DG::AngleEdit            text=0.00°
+13:10:56.048         item  48  class DG::PolarAngleEdit       text=0.00°
+13:10:56.048         item  49  class DG::TextEdit             text=
+13:10:56.048         item  50  class DG::RealEdit             text=0.00
+13:10:56.049         item  51  class DG::RealEdit             text=0.00
+13:10:56.049         item  52  class DG::SAMQuantityEdit      text=0.00
+13:10:56.049         item  53  class DG::SAMQuantityEdit      text=0.00
+13:10:56.049         item  54  class DG::SAMQuantityEdit      text=0.00
+13:10:56.049         item  55  class DG::SAMQuantityEdit      text=0.00
+13:10:56.049         item  56  class DG::SAMQuantityEdit      text=0.00
+13:10:56.049         item  57  class DG::SAMQuantityEdit      text=0.00
+13:10:56.049         item  58  class DG::SAMQuantityEdit      text=0.00
+13:10:56.049         item  59  class DG::SAMQuantityEdit      text=0.00
+13:10:56.049         item  60  class DG::SAMQuantityEdit      text=0.00
+13:10:56.049         item  61  class DG::SAMQuantityEdit      text=0.00
+13:10:56.049         item  62  class DG::SAMQuantityEdit      text=0.00
+13:10:56.049         item  63  class DG::SAMQuantityEdit      text=0.00
+13:10:56.050         item  64  class DG::Button               text=
+13:10:56.050         item  65  class DG::IconButton           text=
+13:10:56.050         item  66  class UC::PopupControl         text=
+13:10:56.050         item  67  class DG::PushCheck            val=0 text=
+13:10:56.050       item  16  class DG::SimpleTab            text=
+13:10:56.050         tab 1/1 (panel id 20182, selected 1)
+13:10:56.050         item   1  class DG::IconItem             text=
