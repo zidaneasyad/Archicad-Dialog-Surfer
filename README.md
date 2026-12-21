@@ -86,7 +86,7 @@ Milestones and plan: [ROADMAP.md](ROADMAP.md).
    ([probe-results/](probe-results/))
 
 ## Install (users)
-1. Copy `DialogSurfer.apx` to a folder of your choice (for example `Documents\Archicad Add-Ons`).
+1. Download the `.apx` from [Releases](https://github.com/zidaneasyad/Archicad-Dialog-Surfer/releases) (latest: [v0.2.0, pre-release, Archicad 30 Windows](https://github.com/zidaneasyad/Archicad-Dialog-Surfer/releases/tag/v0.2.0)) and put it in a folder of your choice (for example `Documents\Archicad Add-Ons`).
 2. Archicad: **Options › Add-On Manager › Edit list of available Add-Ons › Add...**, pick the file, tick it, then restart Archicad.
 3. Check: the log `%TEMP%\DialogSurfer.log` starts with `Dialog Surfer 0.2.0 loaded`.
 
