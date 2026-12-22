@@ -88,8 +88,7 @@ which opens every dialog command and compares it with both APIs.
 | Feature | Where in Archicad | Official MCP | Tapir 3.0.0 | Dialog Surfer |
 |---|---|---|---|---|
 | **Create, edit or rename a Model View Options combination** | Document › Model View › Model View Options... | Lists combinations and switches the current one only | Reads stored combinations only; its own docs: "the Archicad API has no function to change, rename or create a stored combination" | The whole dialog reads (every option row, check box and pop-up); recipes `new_model_view_options` / `edit_model_view_options`, confirmed live 2026-12-22 |
-| **Make a 3D style the current one** in the 3D window | View › 3D Styles... | No 3D style field | Creates, changes and lists 3D styles; no working "set current" | Recipe `set_current_3d_style`, confirmed live 2026-12-22 |
-| **A wall's Junction Order** | Wall Selection Settings | — | Written values are not kept, on any path (seen live 2026-12-22) | Recipe `set_junction_order`, confirmed live 2026-12-22 |
+| **Make a 3D style the current one** in the 3D window | View › 3D Styles... | No 3D style field | Creates, changes and lists 3D styles; `SetCurrent3DStyle` refuses. Its docs give a workaround through a saved view | Recipe `set_current_3d_style`, confirmed live 2026-12-22 |
 | **Remove a Surface's texture** | Options › Element Attributes › Surfaces... | — | Overwriting a surface keeps its texture (no way to clear it) | Recipe `remove_surface_texture`, confirmed live 2026-12-22 |
 | **Create a renovation filter** | Document › Renovation › Renovation Filter Options... | Lists and switches filters only | Lists and activates filters only | Recipe `new_renovation_filter`, confirmed live 2026-12-22 |
 
@@ -106,6 +105,7 @@ Surfer works: it closes the dialog first and nothing is filled in (tested 2026-1
 |---|---|
 | New 3D Document | Tapir `Create3DDocuments` |
 | Calculation units and rules | Tapir `SetProjectPreferences` |
+| Junction Order of a wall or beam | Tapir `SetElementFields`, field `sequence` = 4200 + 100 × the number in the dialog (0 to 16) |
 | Most element settings | Tapir `SetElementFields`, or the `Modify...` command of the element |
 | An Object's "Override Surfaces" | Tapir `SetElementFields` (`useObjMaterials` false): confirmed live 2026-12-22 by reading the field back |
 | Moving an Opening by a transformation | Tapir 3.0 `SetOpeningDetails` now lists a transformation: to confirm live (it was refused in an earlier version) |

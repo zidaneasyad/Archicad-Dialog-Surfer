@@ -286,14 +286,16 @@ def p5(t: Live):
     return out
 
 
-@test("confirm", "P6", "Junction Order of a wall (no API can write it)")
+@test("confirm", "P6", "Junction Order of a wall by Tapir: the dialog shows the same number")
 def p6(t: Live):
     g = t.guid("DS wall slanted B")
     before = dummy.fields_of(t.s, g)
-    t.s.set_junction_order([g], 9)
-    diff = dummy.difference(before, dummy.fields_of(t.s, g))
-    check(diff, "the dialog was applied but no field changed")
-    return diff
+    want = 9 if before["sequence"] != 5100 else 3
+    t.s.set_junction_order([g], want)
+    with t.s.live_settings([g], "Wall") as d:
+        shown = d.item(20452, 15)["text"]
+    check(shown == str(want), f"the dialog shows {shown}, not {want}")
+    return [before["sequence"], want]
 
 
 @test("confirm", "P7", "Settings hook: wall height by API (A) and inside the open dialog (B)")

@@ -3,7 +3,7 @@
 **Rule: use the function whenever it does the whole job.** It needs no window, does not take over the screen, and does many
 elements in one call. Use a dialog only for what no function does, and only for that part of the job.
 
-Seen live: a function that answers "done" may still not keep the value (wall junction order). Read back; if it was not kept,
+Seen live: a function that answers "done" may still not keep the value (the texture of a surface). Read back; if it was not kept,
 use the dialog.
 
 ## Use the function (134)

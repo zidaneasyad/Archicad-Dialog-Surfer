@@ -57,4 +57,4 @@ project (elements, attributes, MVO, 3D styles, overrides, preferences, tool defa
 - In a nested dialog the parent window is disabled, and `GetFirstModalDialog` returns the inner dialog first. Order of events:
   Begin, Increased, Increased, Decreased, End, Decreased.
 - Archicad's alerts are plain `#32770` windows with hidden, disabled spare buttons. One with only an OK button ignores WM_CLOSE.
-- Tapir `SetElementFields`: `useObjMaterials` works; `sequence` and `wallConnPriority` (junction order) are not kept.
+- Tapir `SetElementFields`: `useObjMaterials` works; `wallConnPriority` is not kept; Junction Order is `sequence` = 4200 + 100 × the number (small values were tried first, so it looked impossible).

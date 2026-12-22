@@ -608,10 +608,12 @@ class Surfer:
             raise SurferError(f"the texture {left!r} is still there")
         return {"name": name, "changed": True, "was": was}
 
-    def set_junction_order(self, wall_guids: list[str], value: int) -> dict:
-        """Junction Order of walls, through their settings dialog: Archicad ignores it on every API path (seen live 2026-12-22:
-        SetElementFields answers "did not keep every value" for both `sequence` and `wallConnPriority`)."""
-        return self.edit_settings(wall_guids, "Wall", [{"find": "Junction Order", "type": str(int(value))}])
+    def set_junction_order(self, element_guids: list[str], value: int) -> dict:
+        """Junction Order (0-16) of walls or beams, without a dialog. The API field `sequence` holds 4200 + 100 * the number the
+        dialog shows; anything below 4200 becomes 0 (seen live 2026-12-22, Archicad 30)."""
+        if not 0 <= int(value) <= 16:
+            raise RecipeRefused("Junction Order goes from 0 to 16")
+        return self.set_fields(element_guids, {"sequence": 4200 + 100 * int(value)})
 
     def set_override_surfaces(self, object_guids: list[str], on: bool, dry_run: bool = False) -> dict:
         """An Object's or Lamp's "Override Surfaces" on/off. The field useObjMaterials means "use the library part's own

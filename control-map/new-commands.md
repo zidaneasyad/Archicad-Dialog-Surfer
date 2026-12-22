@@ -10,9 +10,8 @@ No Tapir command or official MCP tool does these. "Recipe" is the Python functio
 | Create a Model View Options combination | reads them only | `new_model_view_options` | `create_model_view_options` |
 | Change a stored Model View Options combination | reads them only | `edit_model_view_options` | `edit_model_view_options` |
 | Create a renovation filter, with Show / Hide / Override per group | lists and activates them only | `new_renovation_filter` | `create_renovation_filter` |
-| Make a 3D style the current one | `SetCurrent3DStyle` refuses: Archicad's API function crashes | `set_current_3d_style` | `set_current_3d_style` |
+| Make a 3D style the current one | `SetCurrent3DStyle` refuses: Archicad's API function crashes. Workaround: a saved view with that style | `set_current_3d_style` | `set_current_3d_style` |
 | Take the texture off a surface | `CreateSurfaces` with overwrite keeps the old picture (tried 3 ways) | `remove_surface_texture` | `remove_surface_texture` |
-| A wall's Junction Order | accepts the value but does not keep it | `set_junction_order` | none yet |
 
 The changed check boxes of a Model View Options combination are read back in the dialog, the rest in the project through Tapir.
 
@@ -31,5 +30,5 @@ The changed check boxes of a Model View Options combination are read back in the
 - **Views and display:** Select and Manage Scenes, Set Snap Point Values
 
 ## Use Tapir for these
-New 3D Document (`Create3DDocuments`), calculation units and rules (`SetProjectPreferences`), and most element settings
+New 3D Document (`Create3DDocuments`), calculation units and rules (`SetProjectPreferences`), Junction Order (`SetElementFields`, `sequence` = 4200 + 100 × the number), and most element settings
 (`SetElementFields`, `Modify...`). See [overlap.md](overlap.md).

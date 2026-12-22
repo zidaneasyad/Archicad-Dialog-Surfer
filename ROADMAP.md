@@ -95,7 +95,7 @@ value set by code may be ignored on OK.
 
 - **If any field fails, the dialog is cancelled**, never confirmed half-filled, and the steps after it are dropped.
 - **Tapir covers more than it did.** By its 3.1.0 source, `SetElementFields` writes wall `sequence` and object
-  `useObjMaterials`. Live (2026-12-22) Override Surfaces is kept, junction order is not. What still needs a dialog: junction order,
+  `useObjMaterials`. Live (2026-12-22) both are kept (junction order as 4200 + 100 × the number). What still needs a dialog:
   named MVO combinations (Tapir only reads them) and the current 3D style (Tapir's `SetCurrent3DStyle` always refuses).
 - **Off switch:** an empty `%TEMP%\DialogSurfer.nohook` before Archicad starts silences the settings hook.
 - **Acceptance, verified through the API after OK:** a new MVO combination made through **MVO › New...**; the current 3D
@@ -138,6 +138,22 @@ finished. On macOS, prompts and file dialogs are not handled yet (M6 is Win32).
 Same DG library on Mac, so the add-on code should carry over. Needs a Mac build, Apple code signing and notarisation,
 and its own test of the observer and of M6 (no Win32 there: use Cocoa windows).
 - **Acceptance:** M2 test passes on Archicad 30 for Mac.
+
+## M10 · Tapir's limits page: what to try next
+[Tapir's list of what the Archicad API can't do](https://archicad-api.com/limits/) has about 110 rows without a full workaround. These have a
+dialog, so they are candidates. None is tried yet unless it says so. Check the Tapir route first: Junction Order looked impossible and was not.
+
+| Order | Goal | Dialog |
+|---|---|---|
+| 1 | Place a PDF, DWG or DXF as a Drawing | Place External Drawing (opened and read) + file dialog |
+| 2 | Create or change a dimension standard | Project Preferences > Dimensions (opened and read) |
+| 3 | Rename or edit renovation filters; rename Model View Options combinations | same dialogs as the working recipes |
+| 4 | Section and elevation settings: line visibility, shadow fill, marked distant area | Section Settings |
+| 5 | Mesh floor plan display and cut lines; railing floor plan symbol; stair joints and finishes | settings dialogs |
+| 6 | Export and import settings as XML; IFC translators to and from a file | IFC Translators (opened and read) + file dialog |
+| 7 | Add items to a publisher set, rename it | Publisher (a palette: may not work) |
+
+Not for a dialog: anything placed or dragged in the drawing (move a camera or a door to another wall, explode, angle dimension lines).
 
 ## Out of reach 🔴
 Commands that need clicks in the drawing (Split, Trim, Offset, Magic Wand, Adjust) don't open a dialog, so there is

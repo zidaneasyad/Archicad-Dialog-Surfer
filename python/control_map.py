@@ -212,7 +212,7 @@ def overlap() -> str:
             (part if note.startswith("partly") else both).append((segment_of(c), c["text"].strip(), ", ".join(names), note.removeprefix("partly").strip(": ")))
     out = ["# Dialog or function?", "", "**Rule: use the function whenever it does the whole job.** It needs no window, does not take over the screen, and does many",
            "elements in one call. Use a dialog only for what no function does, and only for that part of the job.", "",
-           "Seen live: a function that answers \"done\" may still not keep the value (wall junction order). Read back; if it was not kept,",
+           "Seen live: a function that answers \"done\" may still not keep the value (the texture of a surface). Read back; if it was not kept,",
            "use the dialog.", ""]
     for title, rows, last in ((f"## Use the function ({len({r[1] for r in both})})", both, False), (f"## Function first, dialog for the rest ({len({r[1] for r in part})})", part, True)):
         out += [title, "", "| Command | Segment | Function |" + (" Only by dialog |" if last else ""), "|---|---|---|" + ("---|" if last else "")]
