@@ -26,8 +26,8 @@ every item, every tab page, with text and values.
 
 ## Seamless: called like any Archicad command
 Dialog Surfer registers its own JSON commands on Archicad's JSON port (19723 and up), next to Tapir's. Anything that
-talks to Archicad can call them through `API.ExecuteAddOnCommand`: a Python script, a Tapir script, the official
-Archicad MCP server, your own MCP server. An agent never has to "use Dialog Surfer": a tool such as
+talks to Archicad can call them through `API.ExecuteAddOnCommand`: a Python script, a Tapir script, your own
+MCP server. (Not through the official Archicad MCP server or `tapir-archicad-mcp`: their tools cannot call another add-on's commands.) An agent never has to "use Dialog Surfer": a tool such as
 `create_3d_document(ref_id, name)` calls it underneath.
 
 | Command (namespace `DialogSurfer`) | What it does |
@@ -35,7 +35,7 @@ Archicad MCP server, your own MCP server. An agent never has to "use Dialog Surf
 | `RunDialogCommand` | Arms, then posts a menu command (`commandId`, e.g. 19461 New 3D Document). Returns at once; the dialog is filled and closed about 0.4 s after it opens |
 | `Arm` | Arms for a dialog that something else opens |
 | `ReadOpenWindows` | Reads the palettes (Info Box, Navigator…) and modeless dialogs open now, with their items |
-| `GetLastResult` | `idle` / `armed` / `applied` / `expired` / `refused`, plus the read-back of every field it set |
+| `GetLastResult` | `idle` / `armed` / `applied` / `failed` / `expired` / `refused`, plus the read-back of every field it set |
 | `GetVersion` | Version, and whether the observer is attached |
 
 A step is `{"title": "...", "fields": [...], "press": "accept|cancel|none"}`. A field is
@@ -43,6 +43,17 @@ A step is `{"title": "...", "fields": [...], "press": "accept|cancel|none"}`. A 
 the ones the log shows. `steps: [...]` arms several dialogs in the order they open (a dialog opened from a dialog). Prompts ("Save changes?")
 and Windows file dialogs are handled too: their fields are addressed by control id, and `press` may be a button's text.
 `title: "*"` matches any dialog, but only to Cancel it (used by the census).
+
+**Real input (0.4).** Some dialogs ignore a value set by code. So a field can also act the way a person does, and it can be
+found by its label instead of its ID: `{"find": "New...", "click": true, "opens": true}`. Actions: `click`, `check`, `type`,
+`row` / `rowIndex`, `choose` / `chooseIndex` (pop-ups, icon strips and pick lists such as the reference line). Folded sections open by themselves. A click with `opens` waits while the next step (`"nested": true`) handles the dialog it opens.
+A prompt (a warning, "Save changes?") is confirmed only by a step with its exact title.
+Unknown keys and values of the wrong type are refused before anything opens. **If any field fails, or does not keep its value, the dialog is cancelled**, never confirmed half-filled, and `GetLastResult` says `failed` and why.
+
+**Live mode.** With `"live": true` the dialog stays open and takes one command after the other: read, change, look again, then OK
+or Cancel. In Python: `with s.live_settings([guid], "Wall") as d:` and then `d.do(...)`, `d.find(...)`, `d.ok()`. Leaving without `ok()` cancels;
+so does a minute of silence. `d.pick(panel, item, "Brick - Red")` picks a material, layer or surface by its exact name: never a near
+match, and the button must show that name afterwards. Choosing *which* one is up to you or your agent; Dialog Surfer only picks what it is told.
 
 Every dialog seen is also written as one JSON line to `%TEMP%\DialogSurfer.dialogs.jsonl`, with each field's label,
 value, picker type (pen, fill, surface…), folded state and list/tree rows.
@@ -71,25 +82,37 @@ The arm file `%TEMP%\DialogSurfer.arm` is a second, file-based way to arm it (se
 
 ## Only reachable through a dialog (found so far)
 Features that a person can reach in Archicad 30 but that neither the **official Archicad MCP server** nor **Tapir 3.0.0**
-can, checked against both command lists (2026-12-21). This list grows with the census ([ROADMAP.md](ROADMAP.md) M4),
+can, checked against both command lists (2026-12-21; Tapir 3.1.0 checked 2026-12-22, no change to this table). This list grows with the census ([ROADMAP.md](ROADMAP.md) M4),
 which opens every dialog command and compares it with both APIs.
 
 | Feature | Where in Archicad | Official MCP | Tapir 3.0.0 | Dialog Surfer |
 |---|---|---|---|---|
-| **Create, edit or rename a Model View Options combination** | Document › Model View › Model View Options... | Lists combinations and switches the current one only | Reads stored combinations only; its own docs: "the Archicad API has no function to change, rename or create a stored combination" | The whole dialog reads (every option row, check box and pop-up); the write recipe, including the nested "New..." dialog, is M5 |
-| **Make a 3D style the current one** in the 3D window | View › 3D Styles... | No 3D style field | Creates, changes and lists 3D styles; no "set current" | Not probed yet (census) |
-| **Remove a Surface's texture** | Options › Element Attributes › Surfaces... | — | Overwriting a surface keeps its texture (no way to clear it) | Not probed yet (census) |
+| **Create, edit or rename a Model View Options combination** | Document › Model View › Model View Options... | Lists combinations and switches the current one only | Reads stored combinations only; its own docs: "the Archicad API has no function to change, rename or create a stored combination" | The whole dialog reads (every option row, check box and pop-up); recipes `new_model_view_options` / `edit_model_view_options`, confirmed live 2026-12-22 |
+| **Make a 3D style the current one** in the 3D window | View › 3D Styles... | No 3D style field | Creates, changes and lists 3D styles; no working "set current" | Recipe `set_current_3d_style`, confirmed live 2026-12-22 |
+| **A wall's Junction Order** | Wall Selection Settings | — | Written values are not kept, on any path (seen live 2026-12-22) | Recipe `set_junction_order`, confirmed live 2026-12-22 |
+| **Remove a Surface's texture** | Options › Element Attributes › Surfaces... | — | Overwriting a surface keeps its texture (no way to clear it) | Recipe `remove_surface_texture`, confirmed live 2026-12-22 |
+| **Create a renovation filter** | Document › Renovation › Renovation Filter Options... | Lists and switches filters only | Lists and activates filters only | Recipe `new_renovation_filter`, confirmed live 2026-12-22 |
 
 **Dialogs that stop automation** (not features, but they freeze a script until someone clicks): for example a modal dialog raised
 during railing creation on another story, after which every API call times out. Dialog Surfer logs every such dialog
 and `answer_prompt` / `Arm` can answer it.
 
+**Which one to use: Tapir or Dialog Surfer?** Tapir first, always: a dialog is the last resort. [control-map/overlap.md](control-map/overlap.md) lists every command both can do. Tapir's `SetDialogAutoClose`
+also closes dialogs, but always with their *default* button and without filling anything. Keep it **off** while Dialog
+Surfer works: it closes the dialog first and nothing is filled in (tested 2026-12-22; the Python client says so).
+
 **No longer dialog-only** (the API has caught up; kept here so nobody builds a dialog route for them):
 | Feature | Now reachable through |
 |---|---|
 | New 3D Document | Tapir `Create3DDocuments` |
-| An Object's "Override Surfaces" | Tapir 3.0 `ModifyObjects` (`useObjectMaterials` false + `surfaceId`): to confirm live |
+| Calculation units and rules | Tapir `SetProjectPreferences` |
+| Most element settings | Tapir `SetElementFields`, or the `Modify...` command of the element |
+| An Object's "Override Surfaces" | Tapir `SetElementFields` (`useObjMaterials` false): confirmed live 2026-12-22 by reading the field back |
 | Moving an Opening by a transformation | Tapir 3.0 `SetOpeningDetails` now lists a transformation: to confirm live (it was refused in an earlier version) |
+
+**Short list of what is new, and what is only read so far:** [control-map/new-commands.md](control-map/new-commands.md).
+
+**The whole picture:** [control-map/](control-map/README.md) lists every Archicad command with the way an agent can reach it.
 
 ## Status
 Milestones and plan: [ROADMAP.md](ROADMAP.md).
@@ -98,11 +121,12 @@ Milestones and plan: [ROADMAP.md](ROADMAP.md).
 |---|---|
 | Read any Archicad dialog, including fields inside tab pages | **Proven** (Archicad 30 INT) |
 | Fill text fields and press OK from inside (arm file) | **Proven**: New 3D Document made with no click |
-| JSON commands, deeper reading, census, prompts and file dialogs, labels | v0.3.0: compiles; **not yet tested live** ([TESTING.md](TESTING.md)) |
-| Check box, pop-up and number values (`long`, `real`) | Not yet tested: some dialogs only update on a real click, so read the result back through the API |
-| Nested dialogs (`steps`) | Not yet tested |
-| Alerts ("Save changes?") | Seen, but they are not DG dialogs: not readable from inside |
-| Archicad-drawn pickers (pen, fill, surface), layer table | Found, values not read yet |
+| JSON commands, deeper reading, prompts and file dialogs, labels | **Proven** 2026-12-22 ([TESTING.md](TESTING.md)) |
+| Real clicks, nested dialogs, settings hook | **Proven** 2026-12-22 |
+| Pickers (material, layer, surface, library object, reference line, icon strips, table values), live mode | **Proven** 2026-12-22 on walls and objects; other tools use the same controls but were not tried |
+| Census | 144 different windows opened, read and cancelled, a few of them only warnings. Some commands need a selection first |
+| Print, Page Setup | Not readable from inside; [python/outside.py](python/outside.py) can cancel them |
+| Previews and areas drawn by Archicad itself | Not readable |
 | macOS | On hold. The source is prepared for it, but there is no Mac build yet |
 
 ## Probe results (Archicad 30 INT, a test project)
@@ -123,9 +147,9 @@ Milestones and plan: [ROADMAP.md](ROADMAP.md).
 newest release into Archicad 30's own `Add-Ons` folder, which Archicad loads at start. `install.ps1 -Uninstall` removes it.
 
 By hand:
-1. Download the `.apx` from [Releases](https://github.com/zidaneasyad/Archicad-Dialog-Surfer/releases) (latest: [v0.2.0, pre-release, Archicad 30 Windows](https://github.com/zidaneasyad/Archicad-Dialog-Surfer/releases/tag/v0.2.0)) and put it in a folder of your choice (for example `Documents\Archicad Add-Ons`).
+1. Download the `.apx` from [Releases](https://github.com/zidaneasyad/Archicad-Dialog-Surfer/releases) (latest: [v0.4.0, pre-release, Archicad 30 Windows](https://github.com/zidaneasyad/Archicad-Dialog-Surfer/releases/tag/v0.4.0)) and put it in a folder of your choice (for example `Documents\Archicad Add-Ons`).
 2. Archicad: **Options › Add-On Manager › Edit list of available Add-Ons › Add...**, pick the file, tick it, then restart Archicad.
-3. Check: the log `%TEMP%\DialogSurfer.log` starts with `Dialog Surfer 0.2.0 loaded`.
+3. Check: the log `%TEMP%\DialogSurfer.log` starts with `Dialog Surfer 0.4.0 loaded`.
 
 The add-on carries its developer ID in its resources (MDID), so it loads in a full Archicad licence with no DevKit.
 It must be built for the matching Archicad version (this one: 30).
@@ -148,7 +172,8 @@ To build under your own name, put your own developer ID and local ID in `addon/R
 
 ## Safety rules built in
 - It acts only on a dialog whose **exact title** matches the arm, and only once per arm.
-- An unused arm expires (default 15 s).
+- An unused arm expires (default 15 s). If something unexpected keeps an armed dialog open past that time, it is cancelled, never confirmed. A dialog that you open yourself over an armed one is cancelled too.
+- A first dialog whose title does not match is left open for you: close it by hand.
 - `RunDialogCommand` refuses to run when a dialog is already open, when the command does not exist, or when it is not
   enabled now.
 - Unarmed it never sets an item or closes a dialog.

@@ -3,3 +3,6 @@ build/
 addon/Tools/
 __pycache__/
 catalogue/
+test-results/
+
+drafts/

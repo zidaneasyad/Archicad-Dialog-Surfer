@@ -1,48 +1,60 @@
-# One test session for v0.3 (M2, M3, M4, M6, M7)
+# Live tests
 
-Everything below runs in **one Archicad session**, in a test project only (its name must contain "test").
-Order matters: each step relies on the one before. About 20 minutes plus the census run.
+Only in the dummy project (`Dialog Surfer test.pln`); the scripts refuse any other. Close it **without saving** at the end:
+that removes everything the tests made. Windows, English Archicad 30, Tapir 3.1.
 
 ## Before
-1. Quit Archicad. Copy the new `DialogSurfer.apx` over the one the Add-On Manager points to (or point it at the new file).
-2. Start Archicad and open the test project. Select a few elements.
-3. Note the port (19723 if only one Archicad runs).
+1. Quit Archicad, swap `DialogSurfer.apx`, start Archicad. Close other work.
+2. No dummy project yet: open a new blank project and run
+   `python python/dummy_project.py --build "<folder>/Dialog Surfer test.pln"`.
+   It makes a twin pair (A and B) of 7 kinds of wall, slabs, beams, column, roof, mesh, morph, object, zone, window and door,
+   plus two 3D styles and two layer combinations. Otherwise open the saved one.
 
-## M2 · JSON commands
-| # | Do | Pass when |
+**Twin method:** change A through the API and B through the dialog, then compare every field of both.
+
+## v0.4
+| Stage | Command | What it proves |
 |---|---|---|
-| 2.1 | `Surfer(port).version()` | `version` = `0.3.0`, `observerAttached` = true |
-| 2.2 | `Surfer(port).new_3d_document("DS-T1", "Dialog Surfer test 1")` | New 3D Document opens and closes by itself; `state` = `applied`; read-back = `DS-T1` / `Dialog Surfer test 1`; `GetDatabases` lists it |
-| 2.3 | `arm("No such dialog", timeout_ms=2000)`, wait 3 s, `call("GetLastResult")` | `state` = `expired` |
+| Look | `python python/live_test.py --stage look` | Dialog Surfer sees dialogs, a dialog in a dialog, rows, warnings and settings dialogs, and leaves them alone |
+| Cancel | `... --stage cancel` | It closes dialogs, warnings and file dialogs with Cancel; failures end in Cancel; bad input is refused |
+| Confirm | `... --stage confirm` | 3D Document, MVO combinations (made, edited, compared), 3D style, 7 kinds of wall by API and by dialog, Junction Order, settings hook |
+| Pick | `... --stage pick` | Pop-up, reference line, icon strip, material, layer and surface by exact name, table value, library object, live mode |
 
-## M3 · Deeper reading
-| # | Do | Pass when |
-|---|---|---|
-| 3.1 | Open Wall Selection Settings by hand, look at the log, close it | Picker items show `picker=pen/fill/surface` with a value; section headers show `[open]` or `[folded]`; template fields show `[hidden]`; fields show `label="..."` |
-| 3.2 | Same dialog: the Floor Plan and Section panel and the Classification list | Rows appear under their item (`  | ...`). If the panel is still empty, note its item classes |
-| 3.3 | `read_open_windows("Info Box")` with the Info Box open | Items with labels and values |
-| 3.4 | `%TEMP%\DialogSurfer.dialogs.jsonl` | One valid JSON line per dialog opened in 3.1 |
+Look and cancel stop at the first failure; confirm goes on while no dialog is left open. `--only P4` repeats one test. Reports go
+to `test-results/`. [python/outside.py](python/outside.py) watches from outside Archicad and cancels whatever is left open.
 
-## M4 · Census
-| # | Do | Pass when |
-|---|---|---|
-| 4.1 | `python census.py --port 19723` (dry run) | Lists the dialog commands to open and how many are skipped; nothing opens |
-| 4.2 | `python census.py --port 19723 --limit 10 --run` | 10 dialogs open and cancel by themselves; element count unchanged; catalogue file written |
-| 4.3 | Full run: `python census.py --port 19723 --run` | Runs to the end or stops with a reason; element count unchanged; no dialog left open |
+If Archicad misbehaves with the settings hook: quit it, create an empty `%TEMP%\DialogSurfer.nohook` and start again.
 
-## M6 · Prompts and Windows file dialogs
-| # | Do | Pass when |
-|---|---|---|
-| 6.1 | `arm("*", press="cancel")`, then File › Open... by hand (Archicad's own Open dialog) | The log shows `windows dialog` with its controls, and the dialog closes by itself |
-| 6.2 | Change something, `answer_prompt("<exact prompt title from the log>", "Cancel")`, then File › Close | The prompt closes with Cancel; the project stays open |
+## Everything else, by segment
+For each segment: open and read every dialog (always Cancel), read the coverage table, write recipes for what
+matters, test them on twins, log what stays out of reach as a gap.
 
-## M7 · By label
-| # | Do | Pass when |
-|---|---|---|
-| 7.1 | `Surfer.find_field(catalogue, "New 3D Document", "Name")` | Returns item 6 |
-| 7.2 | Select one wall. `run_by_label(catalogue, <Selection Settings command id>, "Wall Selection Settings", {"Junction Order": 9})` | `GetDetailsOfElements` shows the wall's junction order changed (the first test of a value write: if it did not change, M5's "needs a real click" risk is real) |
+    python python/census.py --list
+    python python/census.py --segment views          # what it would open
+    python python/census.py --segment views --run
 
-## After
-- Delete the test 3D Documents by hand (no API deletes 3D Documents).
-- Undo the junction order change.
-- Record results in ROADMAP.md (status per milestone) and attach the catalogue.
+With an empty `%TEMP%\DialogSurfer.deep` the log also shows what dark controls are made of. The run compares a snapshot of the
+project (elements, attributes, MVO, 3D styles, overrides, preferences, tool defaults) every 10 dialogs and stops when it changed.
+
+[control-map/](control-map/README.md) lists every Archicad command with its route: API, menu, dialog, hand (a gap) or avoid.
+
+## Results, 2026-12-22 (Archicad 30 INT, Tapir 3.1)
+- All 34 tests pass on the final build (the calculation units test was dropped: Tapir sets them). Eleven MCP tools passed through the real server.
+- A close request is not always OK: Renovation Filter Options closes without saving, and was reported as applied. The add-on now presses the real OK button.
+- Tapir auto close closes the dialog before it is filled in. The client raises an error that says so.
+- P1 and P2 make new items, so they pass once per session: close without saving to repeat them.
+- 12 random building materials picked by name: 12 right, checked in the model.
+- Traps met: a picker took a **wrong row and still reported success** (row positions count from the panel, not the list), so the
+  row under the click is now checked first. Enter must wait for the arrow keys. A section unfolded by code shows no table edits.
+- Archicad crashed twice on Tapir's `GetGridSettings` while the Edit Database list window was in front, and once when a palette closed
+  with WM_CLOSE from outside was opened again. The scripts avoid both.
+- Live mode lost about 1 answer in 22: the client held the answer file open while the add-on replaced it. Now 0 of 300.
+- A command that waits for a click in the model blocks the JSON interface; `outside.escape(pid)` ends it.
+- Greyed-out add-on commands often run anyway: `census.py --greyed`.
+
+## Seen before v0.4 was loaded (2026-12-22, with Tapir and outside.py)
+- 40 tool settings dialogs open and cancel; nothing in the project snapshot changes.
+- In a nested dialog the parent window is disabled, and `GetFirstModalDialog` returns the inner dialog first. Order of events:
+  Begin, Increased, Increased, Decreased, End, Decreased.
+- Archicad's alerts are plain `#32770` windows with hidden, disabled spare buttons. One with only an OK button ignores WM_CLOSE.
+- Tapir `SetElementFields`: `useObjMaterials` works; `sequence` and `wallConnPriority` (junction order) are not kept.

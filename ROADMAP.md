@@ -9,16 +9,24 @@ Status key: ✅ done · 🟡 built, not yet tested live · ⬜ planned · 🔴 o
 |---|---|---|---|---|
 | M0 | See every dialog | 0.1 | ✅ | — |
 | M1 | First write from inside | 0.1 | ✅ | — |
-| M2 | Callable like any Archicad command | 0.2 | 🟡 | 1 (shared with M3) |
-| M3 | Read everything a dialog shows | 0.3 | 🟡 | 1 (shared with M2) |
-| M4 | Census: the map of every dialog | 0.3 | 🟡 | — (runs live) |
-| M5 | Reliable writes beyond text | 0.5 | ⬜ | 1 |
-| M6 | Prompts and file dialogs | 0.3 | 🟡 | — (in 0.3) |
+| M2 | Callable like any Archicad command | 0.2 | ✅ | — |
+| M3 | Read everything a dialog shows | 0.3 | 🟡 previews and drawn areas stay dark | — |
+| M4 | Census: the map of every dialog | 0.3 | 🟡 144 read; the rest need a selection | — (runs live) |
+| M5 | Reliable writes beyond text, pickers, live mode | 0.4 | ✅ | — |
+| M6 | Prompts and file dialogs | 0.3 | ✅ (cancel; filling a file name not tried) | — |
 | M7 | Agents use it without knowing | 0.3 | 🟡 | — |
 | M8 | Install anywhere | 0.3 / 1.0 | 🟡 | — |
 | M9 | macOS | 1.x | ⏸ on hold | Mac to test |
 
 **Testing:** all milestones built so far are tested together in one Archicad session: [TESTING.md](TESTING.md).
+
+**v0.4 passed its live tests on 2026-12-22. Next: recipes, by segment.** [control-map/](control-map/README.md) sorts all 1,481 commands of
+Archicad 30 into 11 segments and five routes (API, menu, dialog, hand, avoid). Per segment: census, coverage table, recipes, twin
+tests, gap log. Order: views, attributes, tools, documents, data, edit, project, mep, environment, addons, library.
+- **Restarts are slow.** Try a new idea in live mode or from outside Archicad first; collect fixes into one build.
+- **Recipes** for what only a dialog can do ([overlap.md](control-map/overlap.md), second table), and the commands that need a selection.
+- **Release:** M8 needs a published v0.4 and a clean machine.
+- **A Mac:** M9.
 
 Order: M2 → M3 → M4 → M5, M6 → M7 → M8 → M9. M5 and M6 do not depend on each other. M4 tells M5 and M7 which
 dialogs matter, so it comes before them.
@@ -45,7 +53,7 @@ addressing by panel and item, `long` / `real` values, `steps` for nested dialogs
 - **Left over:** each test 3D Document must be deleted by hand (no API deletes 3D Documents).
 
 ## M3 · Read everything a dialog shows 🟡
-Built in 0.3.0 (not yet tested live): visibility, folded state, labels, picker type and value, list and tree rows,
+Tested live 2026-12-22: visibility, folded state, labels, picker type and value, list and tree rows,
 UC popup selection, palettes and modeless dialogs (`ReadOpenWindows`), one JSON line per dialog in
 `%TEMP%\DialogSurfer.dialogs.jsonl`.
 
@@ -61,31 +69,40 @@ What M0 found but could not read:
 | Palettes (Info Box, Navigator, Organizer) | `DG::GetFirstPalette`, read on request through a JSON command |
 - **Acceptance:** the Wall Selection Settings dump shows the picker values, the tree rows, labels for every visible field, and no hidden templates; Info Box read on request.
 
+**0.4.0 adds a deep log** for what is still dark: with an empty `%TEMP%\DialogSurfer.deep`, every item is also logged with
+its DG type, window class, description and tooltip (the only name an icon button has), and panels hosted inside other
+items are listed. It is a probe: its log says what to build for the Layers table and the empty MVO panels.
+
 ## M4 · Census: the map of every dialog 🟡
-Built in 0.3.0 (not yet run): [python/census.py](python/census.py), with the "any dialog, Cancel only" arm (`title: "*"`).
+Run on 2026-12-22: [python/census.py](python/census.py), with the "any dialog, Cancel only" arm (`title: "*"`).
 
 The add-on lists every menu command whose text ends in "..." (Tapir's `opensDialog` rule), opens each one in the
 test project with an arm that presses **Cancel**, and writes one catalogue:
-`catalogue/<archicad version>.json` → per command: dialog title, panels, items, labels, value types, nested dialogs.
+`catalogue/census-<date>.json` → per command: dialog title, panels, items, labels, value types, nested dialogs.
 - **Safety:** Cancel only; a skip list for commands that change the model, close the project or quit; the run stops at
   the first dialog it can't close; the element count is compared before and after.
 - **Acceptance:** catalogue covers every dialog command not on the skip list; no dialog left open; the model is unchanged.
-- **Output for people:** a coverage table (dialog → readable / writable / dark), which feeds the gap log.
+- **Output for people:** a coverage table (dialog → fill / read / dark) next to the catalogue, which feeds the gap log. Built, tested offline.
 
-## M5 · Reliable writes beyond text ⬜
-The risk: some dialogs only take a value after a real click, so a value set by code may be ignored on OK.
+## M5 · Reliable writes beyond text ✅
+Tested live 2026-12-22. Why it exists: some dialogs only take a value after a real click, so a
+value set by code may be ignored on OK.
+
 | Route | For |
 |---|---|
-| Item write + read back through the API after OK (`long`, `real`) | Every dialog; tells which items need a click |
-| **Settings-panel hook** (`APIToolUIPanel` + `IAPIToolUIData::SetAPIElement`): Dialog Surfer adds its own panel to every tool's settings dialog and edits the element the dialog holds, with the dialog notified | Tool settings dialogs (Wall, Slab, Object, Door…) |
-| Simulated click on the item, if a DG route exists | Items that ignore a plain write |
-- **Acceptance, three recipes verified through the API after OK:**
-  1. Wall Junction Order changed through Wall Settings.
-  2. A new Model View Options combination made through **MVO › New...**, a nested dialog (closes the "MVO cannot be created" gap if it works).
-  3. Object **Override Surfaces** switched on and rendered in 3D (closes the "Object surface override" gap if it works).
+| **Click engine**: `click`, `check`, `type`, `row`, `choose` act through the control's own window, then check the result; `opens` + a `nested` step for a dialog opened from a dialog | Any dialog; the only route for MVO combinations and the current 3D style |
+| **Settings hook** (`RegisterSettingsObserver` + `IAPIToolUIData::SetAPIElement`): edits the element an open tool settings dialog holds. An observer, not a panel: nothing is added to the dialogs | Fallback, 14 tools, a short list of fields |
 
-## M6 · Prompts and file dialogs 🟡
-Built in 0.3.0 (not yet tested live): non-DG dialogs found as windows of Archicad's main thread, logged with their
+- **If any field fails, the dialog is cancelled**, never confirmed half-filled, and the steps after it are dropped.
+- **Tapir covers more than it did.** By its 3.1.0 source, `SetElementFields` writes wall `sequence` and object
+  `useObjMaterials`. Live (2026-12-22) Override Surfaces is kept, junction order is not. What still needs a dialog: junction order,
+  named MVO combinations (Tapir only reads them) and the current 3D style (Tapir's `SetCurrent3DStyle` always refuses).
+- **Off switch:** an empty `%TEMP%\DialogSurfer.nohook` before Archicad starts silences the settings hook.
+- **Acceptance, verified through the API after OK:** a new MVO combination made through **MVO › New...**; the current 3D
+  style switched; a wall's junction order changed through the hook.
+
+## M6 · Prompts and file dialogs ✅
+Tested live 2026-12-22 (warnings answered, a file dialog cancelled): non-DG dialogs found as windows of Archicad's main thread, logged with their
 controls, filled by control id, pressed by OK / Cancel or by button text.
 
 Alerts ("Save changes?", delete warnings) and Windows Open/Save/Import dialogs are not DG dialogs. Dialog Surfer runs
